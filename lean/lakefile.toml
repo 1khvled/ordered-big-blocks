@@ -1,0 +1,6 @@
+name = "ordered_big_blocks"
+version = "1.0.0"
+defaultTargets = ["OrderedBigBlocks"]
+
+[[lean_lib]]
+name = "OrderedBigBlocks"

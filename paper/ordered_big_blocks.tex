@@ -1,0 +1,473 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Real-Rootedness and Interlacing for Ordered Set Partitions with Big Blocks (j = 2 and Extensions to j = 3, 4)},
+  pdfauthor={Khaled Abdelli}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\precstr}{\mathrel{\prec_{\mathrm{str}}}}
+\newcommand{\Des}{\operatorname{Des}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\lc}{\operatorname{lc}}
+
+\title{Real-Rootedness and Interlacing for Ordered Set Partitions with Big Blocks\\
+($j = 2$ and Extensions to $j = 3, 4$)}
+\author{Khaled Abdelli}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve the $j = 2$ case of Per Alexandersson's Ordered Big-Block Conjecture in full: for every $n \ge 1$, the generating polynomial $O_{n,2}(t)$ of ordered set partitions of $[n]$ weighted by $t$ per block of size at least $2$ has degree $\lfloor n/2 \rfloor$, strictly positive coefficients, and all roots real, simple, and strictly negative; moreover, $O_{n,2}(t) \precstr O_{n+1,2}(t)$ (strict Obreschkoff interlacing) for all $n \ge 2$. The proof introduces a last-element refinement $q_{n,k}(t)$ of $O_{n,2}(t)$ and establishes a \emph{Universal Wronskian Identity} in which all cross-terms $W(q_{n-1,b}, q_{n-1,a})$ cancel identically, reducing the entire inductive step to a manifest sum of nonnegative Wronskians. We formalize this complete $j = 2$ proof in Lean~4 with zero \texttt{sorry}s and no custom axioms.
+
+We then extend the last-element Wronskian framework to $j = 3$ and $j = 4$. For $j = 3$ without $2$-blocks ($y = 0$), we give a complete unconditional proof of real-rootedness and interlacing for all $n \ge 1$ via an explicit general-$n$ Wronskian cancellation identity. For the full $j = 3$ case ($y = 1$), we prove three of the four inductive steps unconditionally, establish a $y$-Obstruction Theorem explaining why no $y$-independent Wronskian identity can prove $O_{n,3} \precstr O_{n+1,3}$, and reduce the remaining step to a single explicit interlacing inequality $\widetilde{Q}_n \precstr O_{n-1,3}$. Finally, we derive the general-$j$ eliminated recurrence and map the exact analytic boundaries at $j = 4$.
+\end{abstract}
+
+\section{Introduction and Problem Statement}
+
+Let $\mathcal{OP}_n$ denote the set of ordered set partitions (also called Fubini partitions or preferential arrangements) of $[n] = \{1, \dots, n\}$. For an integer $j \ge 2$, Per Alexandersson~\cite{AlexanderssonOpen} proposed the following open problem on the real-rootedness and interlacing of ordered set partition polynomials weighted by ``big'' blocks of size at least $j$.
+
+\begin{definition}[Ordered Big-Block Polynomials]
+For integers $j \ge 2$ and $n \ge 0$, define $O_{n,j}(t) \in \mathbb{Z}_{\ge 0}[t]$ as the generating polynomial
+\[
+  O_{n,j}(t) := \sum_{\pi \in \mathcal{OP}_n} t^{\#\{B \in \pi : |B| \ge j\}},
+\]
+with exponential generating function
+\[
+  F_j(z, t) = \sum_{n \ge 0} O_{n,j}(t)\,\frac{z^n}{n!}
+  = \frac{1}{1 - \sum_{r=1}^{j-1} \frac{z^r}{r!} - t\left(e^z - 1 - \sum_{r=1}^{j-1} \frac{z^r}{r!}\right)}.
+\]
+\end{definition}
+
+Alexandersson's Ordered Big-Block Conjecture~\cite{AlexanderssonOpen} asserts that for every fixed $j \ge 2$ and every $n \ge 1$, the polynomial $O_{n,j}(t)$ is real-rooted and interlaces $O_{n+1,j}(t)$. At $j = 2$, the first five polynomials are
+\begin{gather*}
+  O_{1,2}(t) = 1,\qquad
+  O_{2,2}(t) = 2 + t,\qquad
+  O_{3,2}(t) = 6 + 7t, \\
+  O_{4,2}(t) = 24 + 45t + 6t^2,\qquad
+  O_{5,2}(t) = 120 + 311t + 110t^2.
+\end{gather*}
+While real-rootedness of Eulerian-type refinements of ordered set partitions is classical, the big-block weight $t$ breaks the standard Stirling/Eulerian recurrence and introduces non-trivial cross-block interactions.
+
+\subsection{Summary of Results}
+
+Table~\ref{tab:status} summarizes what is unconditionally proved in this paper versus what is reduced or open.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.29\textwidth}p{0.40\textwidth}@{}}
+\toprule
+Case & Status & Verification \\
+\midrule
+$j = 2$, full ($O_{n,2}(t)$) & \textbf{Proved unconditionally} ($\forall\, n \ge 1$) & Lean~4 (zero \texttt{sorry}s) + SymPy ($n \le 20$) \\
+$j = 3$, no $2$-blocks ($y = 0$) & \textbf{Proved unconditionally} ($\forall\, n \ge 1$) & Explicit general-$n$ proof + SymPy ($n \le 14$) \\
+$j = 3$, full ($y = 1$) & \textbf{Reduced} to $\widetilde{Q}_n \precstr O_{n-1,3}$ & Steps A--C proved; $\widetilde{Q}_n$ verified ($n \le 15$) \\
+$j = 4$, full ($y_2 = y_3 = 1$) & \textbf{Partial / Open} & Step B proved; Step C verified ($n \le 12$); Step A breaks at $(7,7)$ \\
+\bottomrule
+\end{tabular}
+\caption{Summary of proved results and exact open boundaries for Alexandersson's Ordered Big-Block Conjecture.}
+\label{tab:status}
+\end{table}
+
+\begin{remark}[Methodology and Verification]
+The proofs, algebraic identities, and counterexamples in this paper were discovered, iterated, and checked using a human-directed multi-agent AI workflow, with all symbolic identities independently verified in exact rational arithmetic via SymPy and the complete $j = 2$ theorem formally machine-checked in Lean~4 (zero \texttt{sorry}s, no custom axioms). All code, scripts, and formal proofs are publicly archived at \url{https://github.com/1khvled/ordered-big-blocks}.
+\end{remark}
+
+% ============================================================================
+\section{Complete Proof of the Full \texorpdfstring{$j = 2$}{j = 2} Case}
+% ============================================================================
+
+Throughout this section we write $O_n(t) := O_{n,2}(t)$, with EGF
+\[
+  F(z, t) = \sum_{n \ge 0} O_n(t)\,\frac{z^n}{n!} = \frac{1}{1 - z - t(e^z - 1 - z)}.
+\]
+
+\subsection{Preliminaries on Interlacing and Wronskians}
+
+Let $f, g \in \mathbb{R}[t]$ be nonzero polynomials with positive leading coefficients and all roots real. Write the roots of $f$ in non-decreasing order (counted with multiplicity) as $\alpha_1 \le \dots \le \alpha_d$ and those of $g$ as $\beta_1 \le \dots \le \beta_e$.
+
+We say \emph{$f$ strictly interlaces $g$}, written $f \precstr g$, if either:
+\begin{itemize}
+  \item $e = d$ and $\alpha_1 < \beta_1 < \alpha_2 < \beta_2 < \dots < \alpha_d < \beta_d$, or
+  \item $e = d + 1$ and $\beta_1 < \alpha_1 < \beta_2 < \dots < \alpha_d < \beta_{d+1}$.
+\end{itemize}
+We write $f \prec g$ when the same alternating inequalities hold weakly ($\le$). For any $f, g \in \mathbb{R}[t]$, define the \emph{Wronskian}
+\[
+  W(g, f)(t) := g'(t) f(t) - g(t) f'(t).
+\]
+Notice that $W$ is bilinear and antisymmetric ($W(f, g) = -W(g, f)$), and satisfies $W(f, f) = 0$, $W(t f, f) = f^2$, and $W(t g, t f) = t^2 W(g, f)$.
+
+\begin{lemma}[Wronskian Characterization of Strict Interlacing]\label{lem:wronskian-char}
+Let $f, g \in \mathbb{R}[t]$ have positive leading coefficients with $\deg f = d$ and $\deg g = e \in \{d, d+1\}$.
+\begin{enumerate}
+  \item \emph{(Necessity)} If $f \precstr g$ and $e \ge 1$, then $W(g, f)(t) > 0$ for all $t \in \mathbb{R}$. If $f \prec g$, then $W(g, f)(t) \ge 0$ for all $t \in \mathbb{R}$.
+  \item \emph{(Sufficiency)} If $f$ is real-rooted with simple roots and $W(g, f)(\alpha) > 0$ at every root $\alpha$ of $f$ (in particular, if $W(g, f)(t) > 0$ for all $t \in \mathbb{R}$), then $g$ is real-rooted with simple roots and $f \precstr g$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose $f \precstr g$ with $e \ge 1$. If $d = 0$, then $f$ is a positive constant and $g$ is linear with positive leading coefficient, so $W(g, f) = \lc(g) f > 0$. For $d \ge 1$, $f$ has simple roots $\alpha_1 < \dots < \alpha_d$ and positive leading coefficient, so $\sgn f'(\alpha_k) = (-1)^{d-k}$. Because $f \precstr g$ and $\lc(g) > 0$, we have $\sgn g(\alpha_k) = (-1)^{d-k+1}$ for each $k = 1, \dots, d$. Hence $r_k := g(\alpha_k)/f'(\alpha_k) < 0$. By Lagrange interpolation / partial fractions,
+\[
+  g(t) = (c t + c_0) f(t) + \sum_{k=1}^d r_k f_k(t), \qquad f_k(t) := \frac{f(t)}{t - \alpha_k},
+\]
+where $c = 0$ if $e = d$ and $c = \lc(g)/\lc(f) > 0$ if $e = d + 1$. Using $W(t f, f) = f^2$, $W(f, f) = 0$, and $W(f_k, (t - \alpha_k) f_k) = -f_k^2$, bilinearity yields the polynomial sum-of-squares identity
+\[
+  W(g, f)(t) = c f(t)^2 + \sum_{k=1}^d (-r_k) f_k(t)^2.
+\]
+Since $c \ge 0$, every $-r_k > 0$, and for every $t \in \mathbb{R}$ at least one $f_k(t) \ne 0$, it follows that $W(g, f)(t) > 0$ for all $t \in \mathbb{R}$. For weak interlacing $f \prec g$, factoring out $h = \gcd(f, g)$ gives $W(g, f) = h^2 W(\tilde{g}, \tilde{f}) \ge 0$.
+
+(2) Suppose $f$ has simple roots $\alpha_1 < \dots < \alpha_d$ and $W(g, f)(\alpha_k) = -g(\alpha_k) f'(\alpha_k) > 0$ for all $k = 1, \dots, d$. Since $\sgn f'(\alpha_k) = (-1)^{d-k}$, we obtain $\sgn g(\alpha_k) = (-1)^{d-k+1}$. By the Intermediate Value Theorem:
+\begin{itemize}
+  \item $g$ has at least one root in each open interval $(\alpha_k, \alpha_{k+1})$ ($1 \le k \le d - 1$);
+  \item since $g(\alpha_d) < 0$ and $\lim_{t \to +\infty} g(t) = +\infty$, $g$ has at least one root in $(\alpha_d, +\infty)$;
+  \item if $e = d + 1$, then $\sgn g(\alpha_1) = (-1)^d$ while $\lim_{t \to -\infty} \sgn g(t) = (-1)^{d+1}$, so $g$ has at least one root in $(-\infty, \alpha_1)$.
+\end{itemize}
+This accounts for all $e$ roots of $g$, all distinct and strictly alternating with those of $f$, so $f \precstr g$.
+\end{proof}
+
+\begin{lemma}[Cone Lemmas]\label{lem:cone}
+Let $f, g_1, g_2 \in \mathbb{R}[t]$ have positive leading coefficients.
+\begin{enumerate}
+  \item \emph{(Right cone)} If $f \precstr g_1$ (with $\deg g_1 \ge 1$) and $f \prec g_2$, and $\deg(g_1 + g_2) \in \{\deg f, \deg f + 1\}$, then $g_1 + g_2$ is real-rooted with simple roots and $f \precstr g_1 + g_2$.
+  \item \emph{(Left cone)} If $f_1 \precstr g$ (with $\deg g \ge 1$) and $f_2 \prec g$, and $\deg g \in \{\deg(f_1 + f_2), \deg(f_1 + f_2) + 1\}$, then $f_1 + f_2$ is real-rooted with simple roots and $f_1 + f_2 \precstr g$.
+  \item \emph{(Sum of an interlacing pair)} If $f \precstr g$ (with $\deg g \ge 1$), then $f + g$ is real-rooted with simple roots and $f \precstr f + g \precstr g$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By Lemma~\ref{lem:wronskian-char}(1), $W(g_1, f) > 0$ and $W(g_2, f) \ge 0$ on $\mathbb{R}$, so $W(g_1 + g_2, f) > 0$ on $\mathbb{R}$, and Lemma~\ref{lem:wronskian-char}(2) gives $f \precstr g_1 + g_2$.
+
+(2) Let $\beta_1 < \dots < \beta_e$ be the simple roots of $g$. By Lemma~\ref{lem:wronskian-char}(1), $W(g, f_1 + f_2)(\beta_k) = g'(\beta_k)(f_1(\beta_k) + f_2(\beta_k)) > 0$, whence $\sgn(f_1 + f_2)(\beta_k) = (-1)^{e-k}$. By IVT, $f_1 + f_2$ has a root in each $(\beta_k, \beta_{k+1})$ ($1 \le k \le e - 1$), and if $\deg(f_1 + f_2) = e$, an additional root in $(-\infty, \beta_1)$. Thus $f_1 + f_2 \precstr g$.
+
+(3) Immediate from (1) with $(g_1, g_2) = (g, f)$ and (2) with $(f_1, f_2) = (f, g)$, since $W(f, f) = W(g, g) = 0$.
+\end{proof}
+
+\begin{lemma}[Shift by $t$]\label{lem:shift}
+Let $f, g \in \mathbb{R}[t]$ have positive leading coefficients and all roots real and strictly negative, with $\deg g \in \{\deg f, \deg f + 1\}$. Then $f \precstr g \iff g \precstr t f$.
+\end{lemma}
+
+\begin{proof}
+Appending the root $0$ to the strictly negative roots $\alpha_1 < \dots < \alpha_d < 0$ of $f$ shifts the alternating inequality chain by one step in both cases $e = d$ and $e = d + 1$.
+\end{proof}
+
+\begin{lemma}[Sandwich Lemma]\label{lem:sandwich}
+Let $f_1, f_2, f_3, g \in \mathbb{R}[t]$ be real-rooted with positive leading coefficients such that $\deg f_1 = \deg f_2 = \deg f_3 = d$ and $\deg g \in \{d, d + 1\}$. If $f_1 \prec f_2 \prec f_3$, $f_1 \precstr g$, and $f_3 \precstr g$, then $f_2 \precstr g$.
+\end{lemma}
+
+\begin{proof}
+Since all three $f_r$ have degree $d$, $f_1 \prec f_2 \prec f_3$ implies $r_i(f_1) \le r_i(f_2) \le r_i(f_3)$ for every $1 \le i \le d$. In both cases $\deg g = d$ and $\deg g = d + 1$, the lower bound from $f_1 \precstr g$ and the upper bound from $f_3 \precstr g$ trap $r_i(f_2)$ strictly inside the required open interval between roots of $g$.
+\end{proof}
+
+\subsection{Combinatorial Refinement by Last Element}
+
+Writing each block of an ordered set partition $\pi = (B_1, \dots, B_m)$ of $[n]$ in increasing order and concatenating gives a bijection between $\mathcal{OP}_n$ and pairs $(\sigma, S)$ where $\sigma \in S_n$ and $\Des(\sigma) \subseteq S \subseteq [n-1]$ (the set of bar positions separating blocks). A block of size $\ge 2$ is a maximal contiguous bar-free run of length $\ge 2$ and contributes a factor of $t$.
+
+For $n \ge 1$ and $1 \le k \le n$, define:
+\begin{itemize}
+  \item $u_{n,k}(t)$: weight sum of pairs $(\sigma, S)$ on $[n]$ with $\sigma_n = k$ whose last block is a singleton ($n - 1 \in S$, or $n = 1$);
+  \item $w_{n,k}(t)$: weight sum of pairs $(\sigma, S)$ on $[n]$ with $\sigma_n = k$ whose last block has size $\ge 2$;
+  \item $q_{n,k}(t) := t\,u_{n,k}(t) + w_{n,k}(t)$ and $\tilde{q}_{n,k}(t) := q_{n,k}(t)/t$.
+\end{itemize}
+
+\begin{proposition}[Exact Recurrence]\label{prop:j2-rec}
+We have $O_1(t) = 1$, $q_{1,1}(t) = t$, $\tilde{q}_{1,1}(t) = 1$, and for all $n \ge 1$ and $1 \le k \le n + 1$:
+\[
+  q_{n+1, k}(t) = t\,O_n(t) + \sum_{j=1}^{k-1} q_{n, j}(t), \qquad
+  O_{n+1}(t) = (n+1)\,O_n(t) + \sum_{j=1}^n (n + 1 - j)\,q_{n, j}(t),
+\]
+or equivalently in terms of $\tilde{q}_{n,k}(t) = q_{n,k}(t)/t$:
+\[
+  \tilde{q}_{n+1, k}(t) = O_n(t) + \sum_{j=1}^{k-1} \tilde{q}_{n, j}(t), \qquad
+  O_{n+1}(t) = (n+1)\,O_n(t) + t\sum_{j=1}^n (n + 1 - j)\,\tilde{q}_{n, j}(t).
+\]
+\end{proposition}
+
+\begin{proof}
+Deleting $\sigma_{n+1} = k$ and order-standardizing $(\sigma_1, \dots, \sigma_n)$ produces a pair on $[n]$ with last letter $j \in [n]$, with an ascent at position $n$ iff $j < k$. Placing a bar before $k$ is always permitted and yields a singleton block $\{k\}$, so $u_{n+1, k} = \sum_{j=1}^n (u_{n,j} + w_{n,j}) = O_n$. Omitting the bar is permitted iff $j < k$ and multiplies a previous singleton block by $t$ while leaving a big block unchanged, so $w_{n+1, k} = \sum_{j=1}^{k-1} (t\,u_{n,j} + w_{n,j}) = \sum_{j=1}^{k-1} q_{n,j}$. Hence $q_{n+1, k} = t O_n + \sum_{j=1}^{k-1} q_{n,j}$, and summing $u_{n+1, k} + w_{n+1, k}$ over $k = 1, \dots, n + 1$ gives $O_{n+1} = (n+1) O_n + \sum_{j=1}^n (n + 1 - j) q_{n, j}$.
+\end{proof}
+
+\subsection{The Universal Wronskian Identity}
+
+\begin{lemma}[Universal Wronskian Identity]\label{lem:j2-wronskian}
+For every $n \ge 2$, the polynomials $O_n$ and $q_{n,k}$ satisfy the exact polynomial identity
+\begin{align*}
+  W(q_{n+1, n+1},\; O_{n+1})
+  &= (n+1)\,O_n^2 + \sum_{j=1}^n (n + 1 - j)\,W(t O_n,\; q_{n, j})
+   + \sum_{k=1}^n (k - 1)\,W(q_{n, k},\; O_n) \\
+  &\quad + \frac{n^2(n + 3)}{2}\,O_{n-1}^2
+   + \sum_{a=1}^{n-1} \frac{n(n - a)(n - a + 3)}{2}\Big(W(q_{n-1, a},\; O_{n-1}) \\
+  &\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\quad + W(t O_{n-1},\; q_{n-1, a})\Big).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Substitute $q_{n+1, n+1} = t O_n + \sum_{i=1}^n q_{n, i}$ and $O_{n+1} = (n+1) O_n + \sum_{j=1}^n (n + 1 - j) q_{n, j}$ into $W(q_{n+1, n+1}, O_{n+1})$. By bilinearity, $W(t O_n, O_n) = O_n^2$, and antisymmetry:
+\begin{align*}
+  W(q_{n+1, n+1},\; O_{n+1})
+  &= (n+1)\,O_n^2 + (n+1)\sum_{k=1}^n W(q_{n, k}, O_n) \\
+  &\quad + \sum_{j=1}^n (n + 1 - j)\,W(t O_n, q_{n, j})
+   - \sum_{1 \le i < j \le n} (j - i)\,W(q_{n, i}, q_{n, j}).
+\end{align*}
+Split $(n+1)\sum_{k=1}^n W(q_{n, k}, O_n) = \sum_{k=1}^n (k - 1) W(q_{n, k}, O_n) + \sum_{k=1}^n (n + 2 - k) W(q_{n, k}, O_n)$, and expand the remaining difference
+\[
+  \Delta_n := \sum_{k=1}^n (n + 2 - k)\,W(q_{n, k}, O_n) - \sum_{1 \le i < j \le n} (j - i)\,W(q_{n, i}, q_{n, j})
+\]
+to level $n - 1$ using $q_{n, k} = t O_{n-1} + \sum_{a=1}^{k-1} q_{n-1, a}$ and $O_n = n O_{n-1} + \sum_{b=1}^{n-1} \beta_b\,q_{n-1, b}$ (where $\beta_b := n - b$).
+
+\emph{First sum.} Setting $\alpha_a := \sum_{k=a+1}^n (n + 2 - k) = \frac{(n-a)(n-a+3)}{2}$, we have $\sum_{k=1}^n (n+2-k) q_{n,k} = \frac{n(n+3)}{2} t O_{n-1} + \sum_{a=1}^{n-1} \alpha_a q_{n-1,a}$. Pairing with $O_n$ gives
+\begin{align*}
+  \sum_{k=1}^n (n + 2 - k)\,W(q_{n, k}, O_n)
+  &= \frac{n^2(n+3)}{2}\,O_{n-1}^2 + \sum_{a=1}^{n-1} n\alpha_a\,W(q_{n-1, a}, O_{n-1}) \\
+  &\quad + \sum_{a=1}^{n-1} \frac{n(n+3)}{2}\beta_a\,W(t O_{n-1}, q_{n-1, a}) \\
+  &\quad + \sum_{1 \le b < a \le n-1} (\alpha_b \beta_a - \alpha_a \beta_b)\,W(q_{n-1, b}, q_{n-1, a}),
+\end{align*}
+where $\alpha_b \beta_a - \alpha_a \beta_b = \frac{(a - b)(n - a)(n - b)}{2}$.
+
+\emph{Second sum.} Expanding $\sum_{1 \le i < j \le n} (j - i) W(q_{n,i}, q_{n,j})$ to level $n - 1$:
+\begin{itemize}
+  \item For $1 \le a \le n - 1$, $W(t O_{n-1}, q_{n-1, a})$ appears with $+1$ iff $i \le a < j$, giving coefficient $\sum_{i=1}^a \sum_{j=a+1}^n (j - i) = \frac{a n (n - a)}{2}$.
+  \item For $1 \le b < a \le n - 1$, $W(q_{n-1, b}, q_{n-1, a})$ appears with $+1$ iff $b < i \le a < j$ (contributions for $a < i < j$ cancel by antisymmetry), giving coefficient $\sum_{i=b+1}^a \sum_{j=a+1}^n (j - i) = \frac{(a - b)(n - a)(n - b)}{2}$.
+\end{itemize}
+
+\emph{Subtraction.} Every cross-term $W(q_{n-1,b}, q_{n-1,a})$ cancels identically, and the remaining coefficient of $W(t O_{n-1}, q_{n-1, a})$ simplifies cleanly to
+\[
+  \frac{n(n+3)(n-a)}{2} - \frac{a n (n - a)}{2} = \frac{n(n - a)(n - a + 3)}{2} = n \alpha_a,
+\]
+yielding the claimed identity.
+\end{proof}
+
+\subsection{Main Inductive Proof}
+
+\begin{theorem}[Full $j = 2$ Ordered Big-Block Conjecture]\label{thm:j2-main}
+For every $n \ge 1$, $O_{n,2}(t)$ has degree $\lfloor n/2 \rfloor$, strictly positive coefficients, and all roots real, simple, and strictly negative. Moreover, $O_{n,2}(t) \precstr O_{n+1,2}(t)$ for all $n \ge 2$.
+\end{theorem}
+
+\begin{proof}
+We prove by strong induction on $n \ge 1$ the statement $\mathcal{P}(n)$:
+\begin{enumerate}
+  \item $O_n(t)$ has degree $\lfloor n/2 \rfloor$, positive coefficients, and all roots real, simple, and strictly negative.
+  \item For each $1 \le k \le n$, $\tilde{q}_{n,k}(t)$ has degree $\lfloor (n-1)/2 \rfloor$, positive coefficients, and all roots real, simple, and strictly negative.
+  \item For all $1 \le i < j \le n$, $\tilde{q}_{n,j} \prec \tilde{q}_{n,i}$ (strictly for $n \ge 3$), and for all $1 \le k \le n$, $\tilde{q}_{n,k} \prec O_n$ (strictly for $n \ge 2$).
+\end{enumerate}
+Since $\tilde{q}_{n+1, 1} = O_n$, $\mathcal{P}(n+1)$ directly yields $O_n \precstr O_{n+1}$ for all $n \ge 2$.
+
+\emph{Base cases ($n = 1, 2, 3$).}
+For $n = 1$: $O_1 = 1$, $\tilde{q}_{1,1} = 1$. For $n = 2$: $O_2 = 2 + t$ (root $-2 < 0$), $\tilde{q}_{2,1} = 1$, $\tilde{q}_{2,2} = 2$. For $n = 3$: $\tilde{q}_{3,3} = t + 5$, $\tilde{q}_{3,2} = t + 3$, $\tilde{q}_{3,1} = t + 2$, $O_3 = 7t + 6$, with roots $-5 < -3 < -2 < -6/7 < 0$, so $\tilde{q}_{3,3} \precstr \tilde{q}_{3,2} \precstr \tilde{q}_{3,1} \precstr O_3$.
+
+\emph{Inductive step ($n \ge 3$).} Assume $\mathcal{P}(1), \dots, \mathcal{P}(n)$.
+
+\textbf{Step 1 (Degrees and positivity).} By Proposition~\ref{prop:j2-rec}, $\tilde{q}_{n+1,k}$ has positive coefficients and degree $\lfloor n/2 \rfloor$, and $O_{n+1}$ has positive coefficients and degree $\lfloor (n+1)/2 \rfloor$. Hence any real root of $\tilde{q}_{n+1,k}$ or $O_{n+1}$ is strictly negative.
+
+\textbf{Step 2 (Real-rootedness and pairwise strict interlacing of $\tilde{q}_{n+1,k}$).} We first show by inner induction on $k \in \{1, \dots, n+1\}$ that $\tilde{q}_{n+1,k}$ has simple negative roots and $\tilde{q}_{n,m} \precstr \tilde{q}_{n+1,k}$ for all $k \le m \le n$:
+\begin{itemize}
+  \item $k = 1$: $\tilde{q}_{n+1,1} = O_n$, which holds by $\mathcal{P}(n)$.
+  \item $k \to k + 1$: $\tilde{q}_{n+1, k+1} = \tilde{q}_{n+1, k} + \tilde{q}_{n, k}$ with $\tilde{q}_{n, k} \precstr \tilde{q}_{n+1, k}$ by the inner IH, so Lemma~\ref{lem:cone}(3) gives simple negative roots for $\tilde{q}_{n+1, k+1}$. For any $m \ge k + 1$, we have $\tilde{q}_{n, m} \precstr \tilde{q}_{n+1, k}$ (inner IH) and $\tilde{q}_{n, m} \precstr \tilde{q}_{n, k}$ (by $\mathcal{P}(n)$), so Lemma~\ref{lem:cone}(1) gives $\tilde{q}_{n, m} \precstr \tilde{q}_{n+1, k+1}$.
+\end{itemize}
+Now for any $1 \le a < b \le n + 1$, let $S_{a,b} := \sum_{j=a}^{b-1} \tilde{q}_{n, j}$. Each summand has degree $\lfloor (n-1)/2 \rfloor$ and satisfies $\tilde{q}_{n, j} \precstr \tilde{q}_{n+1, a}$ (degree $\lfloor n/2 \rfloor$). Iterated application of Lemma~\ref{lem:cone}(2) gives $S_{a,b} \precstr \tilde{q}_{n+1, a}$. Since $\tilde{q}_{n+1, b} = \tilde{q}_{n+1, a} + S_{a,b}$, Lemma~\ref{lem:cone}(3) yields $\tilde{q}_{n+1, b} \precstr \tilde{q}_{n+1, a}$.
+
+\textbf{Step 3 (Real-rootedness of $O_{n+1}$ and $\tilde{q}_{n+1, 1} = O_n \precstr O_{n+1}$).} By $\mathcal{P}(n)$ and Lemma~\ref{lem:shift}, $O_n \precstr q_{n,j}$ for all $1 \le j \le n$. By Lemma~\ref{lem:wronskian-char}(1), $W(O_{n+1}, O_n) = \sum_{j=1}^n (n+1-j) W(q_{n,j}, O_n) > 0$ on $\mathbb{R}$. Since $\deg O_{n+1} \in \{\deg O_n, \deg O_n + 1\}$, Lemma~\ref{lem:wronskian-char}(2) implies $O_{n+1}$ has simple negative roots and $\tilde{q}_{n+1,1} = O_n \precstr O_{n+1}$.
+
+\textbf{Step 4 (Strict interlacing $\tilde{q}_{n+1, n+1} \precstr O_{n+1}$).} On the right-hand side of Lemma~\ref{lem:j2-wronskian}:
+\begin{itemize}
+  \item $(n+1) O_n^2 \ge 0$ and $\frac{n^2(n+3)}{2} O_{n-1}^2 \ge 0$;
+  \item for $1 \le j \le n$: $W(t O_n, q_{n,j}) = t^2 W(O_n, \tilde{q}_{n,j}) \ge 0$ by $\mathcal{P}(n)$ and Lemma~\ref{lem:wronskian-char}(1);
+  \item for $1 \le k \le n$: $W(q_{n,k}, O_n) > 0$ by $\mathcal{P}(n)$, Lemma~\ref{lem:shift}, and Lemma~\ref{lem:wronskian-char}(1) (and since $n \ge 3$, the $k = 2$ term has positive coefficient $2 - 1 = 1$, making the sum strictly positive on $\mathbb{R}$);
+  \item for $1 \le a \le n - 1$: $W(q_{n-1,a}, O_{n-1}) \ge 0$ and $W(t O_{n-1}, q_{n-1,a}) = t^2 W(O_{n-1}, \tilde{q}_{n-1,a}) \ge 0$ by $\mathcal{P}(n-1)$.
+\end{itemize}
+Thus $W(q_{n+1, n+1}, O_{n+1})(t) > 0$ for all $t \in \mathbb{R}$. Because $\deg q_{n+1, n+1} = 1 + \lfloor n/2 \rfloor \in \{\deg O_{n+1}, \deg O_{n+1} + 1\}$, Lemma~\ref{lem:wronskian-char}(2) gives $O_{n+1} \precstr q_{n+1, n+1} = t\tilde{q}_{n+1, n+1}$, and Lemma~\ref{lem:shift} gives $\tilde{q}_{n+1, n+1} \precstr O_{n+1}$.
+
+\textbf{Step 5 (Closing the induction).} For every $1 < k < n + 1$, Step~2 gives $\tilde{q}_{n+1, n+1} \precstr \tilde{q}_{n+1, k} \precstr \tilde{q}_{n+1, 1}$, all of degree $\lfloor n/2 \rfloor$. Combining this with $\tilde{q}_{n+1, n+1} \precstr O_{n+1}$ (Step~4) and $\tilde{q}_{n+1, 1} \precstr O_{n+1}$ (Step~3), Lemma~\ref{lem:sandwich} yields $\tilde{q}_{n+1, k} \precstr O_{n+1}$ for all $1 \le k \le n + 1$.
+\end{proof}
+
+% ============================================================================
+\section{Extensions to \texorpdfstring{$j = 3$ and $j = 4$}{j = 3 and j = 4}}
+% ============================================================================
+
+\subsection{General-\texorpdfstring{$j$}{j} Last-Element Refinement}
+
+For any $j \ge 2$, weight blocks of size $r \in \{1, \dots, j - 1\}$ by $y_r$ (with $y_1 = 1$, and $y_r = 1$ in Alexandersson's conjecture) and blocks of size $\ge j$ by $t$:
+\[
+  F_j(z; y_2, \dots, y_{j-1}, t)
+  = \frac{1}{1 - z - \sum_{r=2}^{j-1} y_r \frac{z^r}{r!} - t\left(e^z - 1 - \sum_{r=1}^{j-1} \frac{z^r}{r!}\right)}
+  = \sum_{n \ge 0} O_{n,j}(t)\,\frac{z^n}{n!}.
+\]
+Let $u^{(r)}_{n,k}(t)$ ($1 \le r \le j - 1$) be the weight sum of pairs $(\sigma, S)$ on $[n]$ with $\sigma_n = k$ whose last block has exact size $r$ (excluding the last block's $y_r$ factor), $w_{n,k}(t)$ the weight sum with last block of size $\ge j$, and $q_{n,k}(t) := t\,u^{(j-1)}_{n,k}(t) + w_{n,k}(t)$, $\tilde{q}_{n,k}(t) := q_{n,k}(t)/t$.
+
+\begin{proposition}[Eliminated Recurrence for General $j \ge 2$]\label{prop:gen-j}
+Set $O_{0,j} = 1$ and $O_{m,j} = 0$ for $m < 0$. Then for all $n \ge 1$ and $1 \le k \le n + 1$:
+\begin{enumerate}
+  \item $u^{(r)}_{n+1, k}(t) = \binom{k-1}{r-1} O_{n+1-r, j}(t)$ for every $1 \le r \le j - 1$.
+  \item $\tilde{q}_{n+1, k}(t) = 0$ for $1 \le k \le j - 2$, $\tilde{q}_{n+1, j-1}(t) = O_{n+2-j, j}(t)$, and
+  \[
+    \tilde{q}_{n+1, k}(t) = \binom{k-1}{j-2} O_{n+2-j, j}(t) + \sum_{i=j-1}^{k-1} \tilde{q}_{n, i}(t)
+    \qquad (j - 1 \le k \le n + 1).
+  \]
+  \item $O_{n+1, j}(t) = (n+1)\,O_{n, j}(t) + \sum_{r=2}^{j-1} y_r \binom{n+1}{r} O_{n+1-r, j}(t) + t\sum_{i=j-1}^n (n + 1 - i)\,\tilde{q}_{n, i}(t)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Placing a bar before $\sigma_{n+1} = k$ yields $u^{(1)}_{n+1, k} = O_{n,j}$. Omitting the bar requires $i < k$, so $u^{(r)}_{n+1, k} = \sum_{i=1}^{k-1} u^{(r-1)}_{n, i}$, which by hockey-stick induction gives (1). Similarly $w_{n+1, k} = \sum_{i=1}^{k-1} q_{n, i}$, giving (2) upon dividing by $t$. Summing $u^{(1)}_{n+1, k} + \sum_{r=2}^{j-1} y_r u^{(r)}_{n+1, k} + w_{n+1, k}$ over $k = 1, \dots, n+1$ gives (3).
+\end{proof}
+
+\subsection{The \texorpdfstring{$j = 3$}{j = 3} Case: Steps A, B, C and Unconditional Proof at \texorpdfstring{$y = 0$}{y = 0}}
+
+For $j = 3$ (writing $y = y_2$ and $O_n = O_{n,3}$), Proposition~\ref{prop:gen-j} gives
+\begin{align*}
+  \tilde{q}_{n+1, k} &= (k - 1)\,O_{n-1} + \sum_{i=2}^{k-1} \tilde{q}_{n, i} \qquad (2 \le k \le n + 1), \\
+  O_{n+1} &= (n+1)\,O_n + y\binom{n+1}{2} O_{n-1} + t\sum_{i=2}^n (n + 1 - i)\,\tilde{q}_{n, i},
+\end{align*}
+with $\tilde{q}_{n+1, 2} = O_{n-1}$. Define the inductive invariant $\mathcal{P}_3(n)$ ($n \ge 2$): $O_n$ has degree $\lfloor n/3 \rfloor$, each $\tilde{q}_{n,k}$ ($2 \le k \le n$) has degree $\lfloor (n-2)/3 \rfloor$, all have positive coefficients and simple strictly negative real roots, and $(\tilde{q}_{n,n}, \dots, \tilde{q}_{n,2} = O_{n-2}, O_{n-1}, O_n)$ is an interlacing sequence (strictly for $n \ge 4$).
+
+\begin{lemma}[Step A for $j = 3$]\label{lem:j3-stepA}
+For every $n \ge 4$ and $4 \le k \le n$ (and for $k = 2, 3$ with the obvious degenerate truncations),
+\begin{align*}
+  W(\tilde{q}_{n+1, k},\; \tilde{q}_{n+1, k+1})
+  &= \sum_{i=3}^{k-2} W(\tilde{q}_{n, i},\; \tilde{q}_{n, k}) + \sum_{a=2}^{k-2} W(\tilde{q}_{n-1, a},\; \tilde{q}_{n-1, k-1}) + (k - 1)\,W(O_{n-2},\; \tilde{q}_{n-1, k-1}) \\
+  &\quad + \sum_{a=2}^{k-1} a\,W(O_{n-1},\; \tilde{q}_{n-1, a}) + \binom{k}{2} W(O_{n-1},\; O_{n-2}).
+\end{align*}
+Hence under $\mathcal{P}_3(n)$ and $\mathcal{P}_3(n-1)$, $\tilde{q}_{n+1, k+1} \precstr \tilde{q}_{n+1, k}$ (and similarly $\tilde{q}_{n+1, b} \precstr \tilde{q}_{n+1, a}$ for all $2 \le a < b \le n + 1$), independently of $y$.
+\end{lemma}
+
+\begin{proof}
+Direct expansion via $\tilde{q}_{n+1, k} = (k-1) O_{n-1} + \binom{k-1}{2} O_{n-2} + \sum_{a=2}^{k-2} (k - 1 - a) \tilde{q}_{n-1, a}$ and $\tilde{q}_{n, i} = (i-1) O_{n-2} + \sum_{a=2}^{i-1} \tilde{q}_{n-1, a}$ gives $(k-1)\binom{k}{2} - k\binom{k-1}{2} = \binom{k}{2}$ on $W(O_{n-1}, O_{n-2})$, $(k-1)(k-a) - k(k-1-a) = a$ on $W(O_{n-1}, \tilde{q}_{n-1, a})$, and exact cancellation of all $W(O_{n-2}, \tilde{q}_{n-1, a})$ ($a \le k-2$) and $W(\tilde{q}_{n-1, b}, \tilde{q}_{n-1, a})$ ($b < a \le k-2$) cross-terms after subtracting $\sum_{i=3}^{k-2} W(\tilde{q}_{n,i}, \tilde{q}_{n,k})$.
+\end{proof}
+
+\begin{lemma}[Step B for $j = 3$]\label{lem:j3-stepB}
+For every $n \ge 3$ and $y \ge 0$,
+\[
+  W(O_{n+1},\; O_{n-1}) = (n+1)\,W(O_n,\; O_{n-1}) + \sum_{i=2}^n (n + 1 - i)\,W(q_{n, i},\; O_{n-1}) > 0.
+\]
+Hence $O_{n+1}$ has simple strictly negative real roots and $\tilde{q}_{n+1, 2} = O_{n-1} \precstr O_{n+1}$.
+\end{lemma}
+
+\begin{proof}
+Immediate from $W(O_{n-1}, O_{n-1}) = 0$, the degree relation $\deg O_{n+1} \in \{\deg O_{n-1}, \deg O_{n-1} + 1\}$, and Lemma~\ref{lem:wronskian-char}(2).
+\end{proof}
+
+\begin{lemma}[Step C for $j = 3$ — Explicit General-$n$ Wronskian Identity]\label{lem:j3-stepC}
+For every $n \ge 4$ and indeterminate $y$, set $C_n := \frac{n(n-1)(n+4)}{6}$ and $\alpha_a := \frac{(n-a)(n-a+3)}{2}$. Then
+\begin{align*}
+  W(q_{n+1, n+1},\; O_{n+1})
+  &= n(n+1)\,W(t O_{n-1},\; O_n) + n y \binom{n+1}{2} O_{n-1}^2
+   + n \sum_{j=2}^n (n + 1 - j)\,W(t O_{n-1},\; q_{n, j}) \\
+  &\quad + \sum_{k=2}^n (k - 1)\,W(q_{n, k},\; O_n)
+   + y \binom{n+1}{2} \sum_{k=2}^n W(q_{n, k},\; O_{n-1}) \\
+  &\quad + n C_n\,W(t O_{n-2},\; O_{n-1}) + y \binom{n}{2} C_n\,O_{n-2}^2 \\
+  &\quad + \sum_{a=2}^{n-1} \alpha_a \Big( n\,W(q_{n-1, a},\; O_{n-1})
+     + y\binom{n}{2} W(q_{n-1, a},\; O_{n-2}) \\
+  &\qquad\qquad\qquad\qquad\qquad\quad + \binom{n}{2} W(t O_{n-2},\; q_{n-1, a}) \Big).
+\end{align*}
+In particular, under $\mathcal{P}_3(n)$ and $\mathcal{P}_3(n-1)$ and for any $y \ge 0$, $W(q_{n+1, n+1}, O_{n+1}) > 0$ on $\mathbb{R}$, so $\tilde{q}_{n+1, n+1} \precstr O_{n+1}$.
+\end{lemma}
+
+\begin{proof}
+Expanding $W(q_{n+1, n+1}, O_{n+1})$ to level $n$ and splitting $(n+1)\sum_{k=2}^n W(q_{n,k}, O_n) = \sum_{k=2}^n (k-1) W(q_{n,k}, O_n) + \sum_{k=2}^n (n+2-k) W(q_{n,k}, O_n)$ leaves the difference
+\[
+  \Delta^{(3)}_n := \sum_{k=2}^n (n + 2 - k)\,W(q_{n, k},\; O_n) - \sum_{2 \le i < j \le n} (j - i)\,W(q_{n, i},\; q_{n, j}).
+\]
+Substituting $q_{n,k} = (k-1) t O_{n-2} + \sum_{a=2}^{k-1} q_{n-1,a}$ and $O_n = n O_{n-1} + y\binom{n}{2} O_{n-2} + \sum_{b=2}^{n-1} \beta_b\, q_{n-1,b}$ (with $\beta_b := n - b$):
+\begin{itemize}
+  \item In the first sum, $\sum_{k=2}^n (n+2-k)(k-1) = \binom{n+2}{3} - n = C_n$ and $\sum_{k=a+1}^n (n+2-k) = \alpha_a$. Pairing with $O_n$ produces the $O_{n-2}^2$, $W(t O_{n-2}, O_{n-1})$, $W(q_{n-1,a}, O_{n-1})$, and $W(q_{n-1,a}, O_{n-2})$ terms, plus $C_n \beta_a$ on $W(t O_{n-2}, q_{n-1,a})$ and $\alpha_b \beta_a - \alpha_a \beta_b = \frac{(a-b)(n-a)(n-b)}{2}$ on $W(q_{n-1,b}, q_{n-1,a})$ ($2 \le b < a \le n-1$).
+  \item In the second sum, $W(q_{n-1,b}, q_{n-1,a})$ has coefficient $\sum_{i=b+1}^a \sum_{j=a+1}^n (j - i) = \frac{(a-b)(n-a)(n-b)}{2} = \alpha_b \beta_a - \alpha_a \beta_b$, cancelling every cross-term identically.
+  \item For each $2 \le a \le n - 1$, $W(t O_{n-2}, q_{n-1,a})$ appears in the second sum with coefficient
+  \[
+    \sum_{i=2}^a \sum_{j=a+1}^n (j - i)(i - 1) - \sum_{i=a+1}^{n-1} \sum_{j=i+1}^n (j - i)^2
+    = \frac{n(n - 1)(n - a)(3a - n - 1)}{12}.
+  \]
+\end{itemize}
+Subtracting from $C_n \beta_a = \frac{n(n-1)(n-a)(2n+8)}{12}$ leaves
+\[
+  \frac{n(n-1)(n-a)}{12}\big(2n + 8 - (3a - n - 1)\big)
+  = \frac{n(n-1)(n-a)(n - a + 3)}{4} = \binom{n}{2} \alpha_a.
+\]
+Under $\mathcal{P}_3(n)$ and $\mathcal{P}_3(n-1)$, every term on the right-hand side is nonnegative on $\mathbb{R}$ and $n(n+1) W(t O_{n-1}, O_n) > 0$, so Lemma~\ref{lem:wronskian-char}(2) and Lemma~\ref{lem:shift} yield $\tilde{q}_{n+1, n+1} \precstr O_{n+1}$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:j3-stepA}--\ref{lem:j3-stepC} with the Sandwich Lemma gives $\tilde{q}_{n+1,k} \precstr O_{n+1}$ for all $2 \le k \le n + 1$.
+
+\begin{theorem}[Unconditional Proof for $j = 3$, $y = 0$ (No $2$-Blocks)]\label{thm:j3-y0}
+Let $O^{(0)}_{n,3}(t)$ count ordered set partitions of $[n]$ into blocks of size $1$ or $\ge 3$, with EGF $(1 - z - t(e^z - 1 - z - z^2/2))^{-1}$. Then for all $n \ge 1$, $O^{(0)}_{n,3}(t)$ has degree $\lfloor n/3 \rfloor$, simple strictly negative real roots, and $O^{(0)}_{n,3} \prec O^{(0)}_{n+1,3}$.
+\end{theorem}
+
+\begin{proof}
+At $y = 0$, $O_{n+1} = (n+1) O_n + \sum_{i=2}^n (n+1-i) q_{n,i}$, so Step~D is immediate:
+\[
+  W(O_{n+1},\; O_n) = \sum_{i=2}^n (n + 1 - i)\,W(q_{n, i},\; O_n) > 0.
+\]
+Combining this with Lemmas~\ref{lem:j3-stepA}--\ref{lem:j3-stepC} and the base cases $n = 1, 2, 3, 4$ establishes $\mathcal{P}_3(n)$ for all $n \ge 1$.
+\end{proof}
+
+\subsection{The Full \texorpdfstring{$j = 3$ Case ($y = 1$)}{j = 3 Case (y = 1)}: Obstruction and Exact Reduction}
+
+\begin{theorem}[$y$-Obstruction for $j = 3$]\label{thm:y-obs}
+For the $y$-weighted polynomials $O_{n,3}(1, y, t)$:
+\begin{enumerate}
+  \item $O_{3,3} = 6 + 6y + t$ and $O_{4,3} = 24 + 36y + 6y^2 + 9t$, so $W(O_{4,3}, O_{3,3}) = 30 + 18y - 6y^2 < 0$ for all $y > \frac{3 + \sqrt{29}}{2} \approx 4.1926$.
+  \item $O_{n,3}(1, y, t)$ fails real-rootedness at $n = 8$ for $y = 10$ and at $n = 6$ for $y = 100$.
+  \item Even at $y = 1$, on the valid interlacing input tuple $O_2 = \frac{1}{100}(t+5)$, $O_3 = t+3$, $q_{3,2} = \frac{1}{100}t(t+8)$, $q_{3,3} = t(t+10)$ at $n = 4$, the recurrence yields $W(O_5, O_4)(-10) = -346.10 < 0$.
+\end{enumerate}
+In particular, no $y$-independent Wronskian identity or one-step $\mathrm{TN}_2$ matrix criterion can prove $O_{n,3} \precstr O_{n+1,3}$.
+\end{theorem}
+
+\begin{theorem}[Exact Reduction of Full $j = 3$]\label{thm:j3-red}
+At $y = 1$, for every $n \ge 4$:
+\begin{align*}
+  W(O_{n+1},\; O_n)
+  &= \binom{n+1}{2}\binom{n}{2} W(O_{n-1}, O_{n-2}) + \binom{n+1}{3}\binom{n}{2} O_{n-2}^2 \\
+  &\quad + \binom{n+1}{3}\sum_{a=2}^{n-1} (n - a)\,W(t O_{n-2}, q_{n-1, a})
+   + \binom{n}{2}\sum_{a=2}^{n-1}\binom{n+1-a}{2} W(q_{n-1, a}, O_{n-2}) \\
+  &\quad + \sum_{2 \le b < a \le n-1} \left(\binom{n+1-b}{2}(n-a) - \binom{n+1-a}{2}(n-b)\right) W(q_{n-1, b}, q_{n-1, a}) \\
+  &\quad + n\,W\big(t\widetilde{Q}_n,\; O_{n-1}\big),
+\end{align*}
+where every term in the first five sums is nonnegative under $\mathcal{P}_3(n-1)$ and
+\[
+  \widetilde{Q}_n(t) := \binom{n+1}{3} O_{n-2}(t) - \sum_{a=2}^{n-1} \frac{a(n - a)}{2}\,\tilde{q}_{n-1, a}(t).
+\]
+Consequently, proving $\widetilde{Q}_n \precstr O_{n-1}$ for all $n \ge 4$ immediately implies the full $j = 3$ conjecture.
+\end{theorem}
+
+Exact symbolic computation confirms that for all $4 \le n \le 15$, $\widetilde{Q}_n(t)$ has strictly positive coefficients and satisfies $O_{n-2} \precstr \widetilde{Q}_n \precstr O_{n-1}$.
+
+\subsection{Boundaries at \texorpdfstring{$j = 4$}{j = 4}}
+
+At $j = 4$, Proposition~\ref{prop:gen-j} gives $\tilde{q}_{n+1, k} = \binom{k-1}{2} O_{n-2} + \sum_{i=3}^{k-1} \tilde{q}_{n, i}$ ($3 \le k \le n + 1$) and $O_{n+1} = (n+1) O_n + y_2 \binom{n+1}{2} O_{n-1} + y_3 \binom{n+1}{3} O_{n-2} + t\sum_{i=3}^n (n+1-i) \tilde{q}_{n, i}$. Exact verification establishes:
+\begin{enumerate}
+  \item \emph{Full interlacing chain ($n \le 11$, $y_2 = y_3 = 1$):} $\tilde{q}_{n,n} \prec \dots \prec \tilde{q}_{n,3} = O_{n-3,4} \prec O_{n-2,4} \prec O_{n-1,4} \prec O_{n,4}$ with all roots strictly negative.
+  \item \emph{Step B ($O_{n-2} \precstr O_{n+1}$):} Immediate in one line from $W(O_{n-2}, O_{n-2}) = 0$ for all $y_2, y_3 \ge 0$.
+  \item \emph{Step C ($W(q_{n+1, n+1}, O_{n+1}) > 0$):} The same multiplier $c_k = k - 1$ yields a manifestly nonnegative level-$(n-1)$ Wronskian expansion (verified symbolically for $5 \le n \le 12$ at both $(y_2, y_3) = (1, 1)$ and $(0, 0)$).
+  \item \emph{Exact failure boundary for 2-step Step A:} The 2-step Wronskian cone decomposition for $\tilde{q}_{n+1, k+1} \prec \tilde{q}_{n+1, k}$ is feasible for $n = 5, 6$ but fails at $(n, k) = (7, 7)$ due to quadratic growth of $\binom{k-1}{2}$, indicating that $j \ge 4$ requires a deeper ($\ge 3$-step) or non-Wronskian mechanism for Step~A.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{AlexanderssonOpen}
+P.~Alexandersson, \emph{Open problems on real-rootedness}, \url{https://www.symmetricfunctions.com/realRootedOpenProblems.htm}.
+
+\bibitem{Branden2015}
+P.~Br\"and\'en, \emph{Unimodality, log-concavity, real-rootedness and beyond}, in Handbook of Enumerative Combinatorics, CRC Press, 2015, pp.~437--483.
+
+\bibitem{Fisk2008}
+S.~Fisk, \emph{Polynomials, roots, and interlacing}, arXiv:math/0612833, 2008.
+\end{thebibliography}
+
+\end{document}

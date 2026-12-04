@@ -1,0 +1,57 @@
+# Ordered Big-Block Conjecture (`O_{n,j}(t)`)
+
+**Author:** Khaled Abdelli
+
+Complete proof and Lean 4 formalization of the full $j = 2$ case of Per Alexandersson's [Ordered Big-Block Conjecture](https://www.symmetricfunctions.com/realRootedOpenProblems.htm), together with an unconditional proof for $j = 3$ without $2$-blocks ($y = 0$), an exact reduction and $y$-obstruction theorem for full $j = 3$ ($y = 1$), and boundary analysis for $j = 4$.
+
+## Summary of the Wronskian Cancellation Breakthrough
+
+Refining $O_{n,2}(t)$ by the last element $k$ of the underlying permutation produces polynomials $q_{n,k}(t)$ whose one-step Wronskian $W(q_{n+1,n+1}, O_{n+1})$ contains negative cross-terms $-\sum_{i<j}(j-i)W(q_{n,i}, q_{n,j})$ that initially obstruct a direct induction. Splitting $(n+1)\sum_k W(q_{n,k}, O_n)$ along the exact multiplier $c_k = k - 1$ and expanding the remainder to level $n - 1$ causes every single cross-term $W(q_{n-1,b}, q_{n-1,a})$ to cancel identically, leaving a manifest sum of nonnegative Wronskians and squares. Together with the cone, shift, and sandwich lemmas, this Universal Wronskian Identity closes the full $j = 2$ real-rootedness and strict interlacing induction for all $n \ge 1$, and generalizes verbatim (with the same multiplier $c_k = k - 1$) to prove $j = 3, y = 0$ unconditionally.
+
+## Status Table
+
+| Case | Status | Proof & Verification |
+| :--- | :--- | :--- |
+| **$j = 2$, full ($O_{n,2}(t)$)** | **Proved unconditionally** ($\forall\, n \ge 1$) | Full proof ([`docs/proof_j2_full.md`](docs/proof_j2_full.md)), machine-checked in Lean 4 (`lean/`), verified in SymPy ($n \le 20$) |
+| **$j = 3$, no $2$-blocks ($y = 0$)** | **Proved unconditionally** ($\forall\, n \ge 1$) | Explicit general-$n$ proof ([`docs/proof_j3_j4.md`](docs/proof_j3_j4.md)), verified symbolically in SymPy ($4 \le n \le 14$) |
+| **$j = 3$, full ($y = 1$)** | **Reduced / Open** | Steps A, B, C proved for all $n$; $y$-Obstruction proved; Step D reduced to $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ (verified $4 \le n \le 15$) |
+| **$j = 4$, full ($y_2 = y_3 = 1$)** | **Reduced / Open** | Step B proved; Step C ($c_k = k - 1$) verified ($5 \le n \le 12$); 2-step Step A breaks at $(n, k) = (7, 7)$ |
+
+## Repository Layout
+
+- `paper/ordered_big_blocks.tex`, `paper/ordered_big_blocks.pdf` — arXiv-ready LaTeX paper and compiled PDF.
+- `docs/proof_j2_full.md` — Standalone Markdown proof of the full $j = 2$ theorem.
+- `docs/proof_j3_j4.md` — Standalone Markdown proof of $j = 3$ ($y = 0$ unconditional; $y = 1$ obstruction and reduction) and $j = 4$ boundaries.
+- `lean/` — Standalone Lean 4 formalization of the full $j = 2$ theorem (zero `sorry`s, zero custom axioms; parameterized over any ordered field `RealField R` with polynomial IVT and Rolle's theorem, instantiated by $\mathbb{R}$, plus kernel-verified `decide` proofs for $O_1, \dots, O_5$ and convolution agreement through $n = 8$).
+- `scripts/verify_j2.py` — Exact SymPy verification of Proposition 2.1, Lemma 3.1, and strict interlacing for $n \le 20$.
+- `scripts/verify_j3_j4.py` — Exact SymPy verification of Lemmas 2.1–2.3 ($j = 3$), the $y$-Obstruction counterexamples, $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ ($4 \le n \le 15$), and the $j = 4$ interlacing chain ($n \le 11$).
+
+## Reproduction
+
+### 1. Lean 4 Formal Verification (Full $j = 2$ Theorem)
+
+```bash
+cd lean
+lake build
+lake env lean OrderedBigBlocks/AxiomAudit.lean
+```
+
+Exact `#print axioms` output:
+
+```text
+'OrderedBigBlocks.Exact.O_small_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderedBigBlocks.Exact.prop21_matches_convolution_n1_to_n8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderedBigBlocks.J2.universal_wronskian_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderedBigBlocks.J2.alexandersson_j2_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 2. Exact Symbolic Verification (SymPy)
+
+```bash
+python scripts/verify_j2.py
+python scripts/verify_j3_j4.py
+```
+
+## License
+
+MIT License — Copyright (c) 2026 Khaled Abdelli. See [`LICENSE`](LICENSE).

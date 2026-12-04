@@ -1,0 +1,20 @@
+# Lean 4 build artifacts
+lean/.lake/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Temporary LaTeX auxiliary files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
