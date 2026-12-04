@@ -1,5 +1,7 @@
 # Ordered Big-Block Conjecture (`O_{n,j}(t)`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24833865.svg)](https://doi.org/10.5281/zenodo.24833865)
+
 **Author:** Khaled Abdelli
 
 Complete proof and Lean 4 formalization of the full $j = 2$ case of Per Alexandersson's [Ordered Big-Block Conjecture](https://www.symmetricfunctions.com/realRootedOpenProblems.htm), an unconditional proof for $j = 3$ without $2$-blocks ($y = 0$), an **unconditional asymptotic proof for all $j \ge 2$ and $n \ge N_0(j)$**, and exact reductions/obstruction results for small-$n$ $j = 3$ ($y = 1$) and $j = 4$.
@@ -13,9 +15,9 @@ Refining $O_{n,2}(t)$ by the last element $k$ of the underlying permutation prod
 | Case | Status | Proof & Verification |
 | :--- | :--- | :--- |
 | **$j = 2$, full ($O_{n,2}(t)$)** | **Proved unconditionally** ($\forall\, n \ge 1$) | Full proof ([`docs/proof_j2_full.md`](docs/proof_j2_full.md)), machine-checked in Lean 4 (`lean/`), verified in SymPy ($n \le 20$) |
-| **$j = 3$, no $2$-blocks ($y = 0$)** | **Proved unconditionally** ($\forall\, n \ge 1$) | Explicit general-$n$ proof ([`docs/proof_j3_j4.md`](docs/proof_j3_j4.md)), verified symbolically in SymPy ($4 \le n \le 14$) |
-| **All $j \ge 2$, asymptotic ($n \ge N_0(j)$)** | **Proved unconditionally** ($\forall\, n \ge N_0(j)$) | Three-regime proof + full proof of Hypothesis (H) ([`docs/proof_asymptotic_general_j.md`](docs/proof_asymptotic_general_j.md)), verified to 50 digits (`verify_asymptotic_j.py`) |
-| **$j = 3$, full ($y = 1$)** | **Reduced** (small $n$); proved for $n \ge N_0(3)$ | Steps A, B, C proved for all $n$; $y$-Obstruction proved; Step D reduced to $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ (verified $4 \le n \le 15$) |
+| **$j = 3$, no $2$-blocks ($y = 0$)** | **Proved unconditionally** ($\forall\, n \ge 1$) | Explicit general-$n$ proof ([`docs/proof_j3_j4.md`](docs/proof_j3_j4.md)), Mathlib4 proof (`lean_mathlib/OrderedBigBlockJ3Y0Full.lean`), verified in SymPy ($4 \le n \le 14$) |
+| **All $j \ge 2$, asymptotic ($n \ge N_0(j)$)** | **Proved unconditionally** ($\forall\, n \ge N_0(j)$) | Three-regime proof + full proof of Hypothesis (H) ([`docs/proof_asymptotic_general_j.md`](docs/proof_asymptotic_general_j.md)), Mathlib4 core (`lean_mathlib/AsymptoticOrderedBigBlock.lean`), verified to 50 digits (`verify_asymptotic_j.py`) |
+| **$j = 3$, full ($y = 1$)** | **Reduced** (small $n$); proved for $n \ge N_0(3)$ | Steps A, B, C proved for all $n$ (`OrderedBigBlockJ3.lean`); $y$-Obstruction proved; Step D reduced to $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ (verified $4 \le n \le 15$) |
 | **$j = 4$, full ($y_2 = y_3 = 1$)** | **Reduced / Open** (small $n$); proved for $n \ge N_0(4)$ | Step B proved; Step C ($c_k = k - 1$) verified ($5 \le n \le 12$); 2-step Step A breaks at $(n, k) = (7, 7)$ |
 
 ## Repository Layout
@@ -53,13 +55,17 @@ Exact `#print axioms` output:
 'OrderedBigBlocks.J2.alexandersson_j2_full' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-### 2. Exact Symbolic Verification (SymPy)
+### 2. Symbolic & High-Precision Verification (SymPy / mpmath)
 
 ```bash
 python scripts/verify_j2.py
 python scripts/verify_j3_j4.py
 python scripts/verify_asymptotic_j.py
 ```
+
+## Archiving & Citation
+
+Archived on Zenodo under concept DOI [`10.5281/zenodo.24833865`](https://doi.org/10.5281/zenodo.24833865) (initial `v1.0.0` record: [`zenodo.org/records/24833866`](https://zenodo.org/records/24833866)).
 
 ## License
 
