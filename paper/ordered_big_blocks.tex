@@ -10,7 +10,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Real-Rootedness and Interlacing for Ordered Set Partitions with Big Blocks (j = 2 and Extensions to j = 3, 4)},
+  pdftitle={Real-Rootedness and Interlacing for Ordered Set Partitions with Big Blocks (j = 2, Extensions to j = 3, 4, and Asymptotic General j)},
   pdfauthor={Khaled Abdelli}
 }
 
@@ -29,7 +29,7 @@
 \newcommand{\lc}{\operatorname{lc}}
 
 \title{Real-Rootedness and Interlacing for Ordered Set Partitions with Big Blocks\\
-($j = 2$ and Extensions to $j = 3, 4$)}
+($j = 2$, Extensions to $j = 3, 4$, and Asymptotic General $j$)}
 \author{Khaled Abdelli}
 \date{2026}
 
@@ -39,7 +39,9 @@
 \begin{abstract}
 We resolve the $j = 2$ case of Per Alexandersson's Ordered Big-Block Conjecture in full: for every $n \ge 1$, the generating polynomial $O_{n,2}(t)$ of ordered set partitions of $[n]$ weighted by $t$ per block of size at least $2$ has degree $\lfloor n/2 \rfloor$, strictly positive coefficients, and all roots real, simple, and strictly negative; moreover, $O_{n,2}(t) \precstr O_{n+1,2}(t)$ (strict Obreschkoff interlacing) for all $n \ge 2$. The proof introduces a last-element refinement $q_{n,k}(t)$ of $O_{n,2}(t)$ and establishes a \emph{Universal Wronskian Identity} in which all cross-terms $W(q_{n-1,b}, q_{n-1,a})$ cancel identically, reducing the entire inductive step to a manifest sum of nonnegative Wronskians. We formalize this complete $j = 2$ proof in Lean~4 with zero \texttt{sorry}s and no custom axioms.
 
-We then extend the last-element Wronskian framework to $j = 3$ and $j = 4$. For $j = 3$ without $2$-blocks ($y = 0$), we give a complete unconditional proof of real-rootedness and interlacing for all $n \ge 1$ via an explicit general-$n$ Wronskian cancellation identity. For the full $j = 3$ case ($y = 1$), we prove three of the four inductive steps unconditionally, establish a $y$-Obstruction Theorem explaining why no $y$-independent Wronskian identity can prove $O_{n,3} \precstr O_{n+1,3}$, and reduce the remaining step to a single explicit interlacing inequality $\widetilde{Q}_n \precstr O_{n-1,3}$. Finally, we derive the general-$j$ eliminated recurrence and map the exact analytic boundaries at $j = 4$.
+We then extend the last-element Wronskian framework to $j = 3$ and $j = 4$. For $j = 3$ without $2$-blocks ($y = 0$), we give a complete unconditional proof of real-rootedness and interlacing for all $n \ge 1$ via an explicit general-$n$ Wronskian cancellation identity. For the full $j = 3$ case ($y = 1$), we prove three of the four inductive steps unconditionally, establish a $y$-Obstruction Theorem explaining why no $y$-independent Wronskian identity can prove $O_{n,3} \precstr O_{n+1,3}$, and reduce the remaining step to a single explicit interlacing inequality $\widetilde{Q}_n \precstr O_{n-1,3}$. We also derive the general-$j$ eliminated recurrence and map the exact analytic boundaries at $j = 4$.
+
+Finally, we resolve the conjecture \emph{asymptotically for every fixed $j \ge 2$}: for every $j \ge 2$, there exists $N_0(j)$ such that for all $n \ge N_0(j)$, $O_{n,j}(t)$ has $\lfloor n/j \rfloor$ simple strictly negative real roots and $O_{n,j}(t) \precstr O_{n+1,j}(t)$. This asymptotic theorem combines a uniform two-pole coalescence limit near the positive double root $t_*$, a Mittag--Leffler scaling limit $E_{j,r+1}(-x) \in \mathcal{LP}^+$ in the extreme negative tail, and an unconditional proof of global pole dominance and phase monotonicity on $(-\infty, t_*)$ via sector monotonicity, boundary positivity, and the Argument Principle.
 \end{abstract}
 
 \section{Introduction and Problem Statement}
@@ -81,8 +83,9 @@ Case & Status & Verification \\
 \midrule
 $j = 2$, full ($O_{n,2}(t)$) & \textbf{Proved unconditionally} ($\forall\, n \ge 1$) & Lean~4 (zero \texttt{sorry}s) + SymPy ($n \le 20$) \\
 $j = 3$, no $2$-blocks ($y = 0$) & \textbf{Proved unconditionally} ($\forall\, n \ge 1$) & Explicit general-$n$ proof + SymPy ($n \le 14$) \\
-$j = 3$, full ($y = 1$) & \textbf{Reduced} to $\widetilde{Q}_n \precstr O_{n-1,3}$ & Steps A--C proved; $\widetilde{Q}_n$ verified ($n \le 15$) \\
-$j = 4$, full ($y_2 = y_3 = 1$) & \textbf{Partial / Open} & Step B proved; Step C verified ($n \le 12$); Step A breaks at $(7,7)$ \\
+All $j \ge 2$, asymptotic & \textbf{Proved unconditionally} ($\forall\, n \ge N_0(j)$) & Three-regime analytic proof + high-precision check \\
+$j = 3$, full ($y = 1$) & \textbf{Reduced} to $\widetilde{Q}_n \precstr O_{n-1,3}$ (small $n$); proved for $n \ge N_0(3)$ & Steps A--C proved; $\widetilde{Q}_n$ verified ($n \le 15$) \\
+$j = 4$, full ($y_2 = y_3 = 1$) & \textbf{Partial} (small $n$); proved for $n \ge N_0(4)$ & Step B proved; Step C verified ($n \le 12$); Step A breaks at $(7,7)$ \\
 \bottomrule
 \end{tabular}
 \caption{Summary of proved results and exact open boundaries for Alexandersson's Ordered Big-Block Conjecture.}
@@ -90,7 +93,7 @@ $j = 4$, full ($y_2 = y_3 = 1$) & \textbf{Partial / Open} & Step B proved; Step 
 \end{table}
 
 \begin{remark}[Methodology and Verification]
-The proofs, algebraic identities, and counterexamples in this paper were discovered, iterated, and checked using a human-directed multi-agent AI workflow, with all symbolic identities independently verified in exact rational arithmetic via SymPy and the complete $j = 2$ theorem formally machine-checked in Lean~4 (zero \texttt{sorry}s, no custom axioms). All code, scripts, and formal proofs are publicly archived at \url{https://github.com/1khvled/ordered-big-blocks}.
+The proofs, algebraic identities, and counterexamples in this paper were discovered, iterated, and checked using a human-directed multi-agent AI workflow, with all symbolic identities independently verified in exact rational arithmetic via SymPy, the general-$j$ asymptotic lemmas and Hypothesis~(H) verified to 50-digit precision via mpmath, and the complete $j = 2$ theorem formally machine-checked in Lean~4 (zero \texttt{sorry}s, no custom axioms; alongside a Mathlib4 algebraic core for the asymptotic general-$j$ lemmas). All code, scripts, and formal proofs are publicly archived at \url{https://github.com/1khvled/ordered-big-blocks}.
 \end{remark}
 
 % ============================================================================
@@ -458,6 +461,129 @@ At $j = 4$, Proposition~\ref{prop:gen-j} gives $\tilde{q}_{n+1, k} = \binom{k-1}
   \item \emph{Step C ($W(q_{n+1, n+1}, O_{n+1}) > 0$):} The same multiplier $c_k = k - 1$ yields a manifestly nonnegative level-$(n-1)$ Wronskian expansion (verified symbolically for $5 \le n \le 12$ at both $(y_2, y_3) = (1, 1)$ and $(0, 0)$).
   \item \emph{Exact failure boundary for 2-step Step A:} The 2-step Wronskian cone decomposition for $\tilde{q}_{n+1, k+1} \prec \tilde{q}_{n+1, k}$ is feasible for $n = 5, 6$ but fails at $(n, k) = (7, 7)$ due to quadratic growth of $\binom{k-1}{2}$, indicating that $j \ge 4$ requires a deeper ($\ge 3$-step) or non-Wronskian mechanism for Step~A.
 \end{enumerate}
+
+% ============================================================================
+\section{Asymptotic Real-Rootedness and Interlacing for All \texorpdfstring{$j \ge 2$}{j >= 2}}
+% ============================================================================
+
+In this section we prove Alexandersson's conjecture unconditionally for every fixed $j \ge 2$ and all sufficiently large $n \ge N_0(j)$. Write $a_n(t) := O_{n,j}(t)/n!$ so that $\sum_{n \ge 0} a_n(t) z^n = D_j(z, t)^{-1}$, where
+\[
+  D_j(z, t) := 1 - A_j(z) - t\,C_j(z), \qquad
+  A_j(z) := \sum_{r=1}^{j-1} \frac{z^r}{r!}, \qquad
+  C_j(z) := e^z - 1 - A_j(z) = \sum_{r=j}^{\infty}\frac{z^r}{r!}.
+\]
+Let $z_0 = z_0(j) > 0$ denote the unique positive real root of $A_j(z) = 1$, and define $g_j(z) := (1 - A_j(z))/C_j(z)$ and $\widetilde{C}_j(z) := z^{-j} C_j(z) = \sum_{m=0}^{\infty} \frac{z^m}{(j+m)!}$.
+
+\subsection{Positive Double Root and Rouch\'e Real Dominance}
+
+\begin{lemma}[Unique Positive Real Double Root]\label{lem:asymp-double}
+For every $j \ge 2$, $g_j(z)$ has a unique critical point $z_* = z_*(j)$ on $(z_0, \infty)$, which is a strict global minimum $t_* := g_j(z_*) < 0$. Moreover:
+\begin{enumerate}
+  \item $D_j(z_*, t_*) = \partial_z D_j(z_*, t_*) = 0$ and $\partial_z^2 D_j(z_*, t_*) > 0$.
+  \item $z_*(j)$ is strictly decreasing in $j$, with $z_*(2) \approx 1.59362 < 1.60$, $z_*(3) \approx 1.09158 < 1.10 < \sqrt{2}$, $z_*(4) \approx 0.94784 < 0.95$, $z_*(5) \approx 0.88000 < 0.881$, and $z_*(j) < 1$ for all $j \ge 4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Using $A_j'(z) = 1 + A_j(z) - \frac{z^{j-1}}{(j-1)!}$ and $C_j'(z) = C_j(z) + \frac{z^{j-1}}{(j-1)!}$, the $A_j C_j$ terms in $h_j := (A_j - 1) C_j' - A_j' C_j$ cancel identically, yielding
+\[
+  \tilde{h}_j(z) := \frac{(j-1)!}{z^{j-1}}\,h_j(z) = e^z - 2 - 2\sum_{k=1}^{\infty}\frac{z^k}{(j)_k}
+  = -1 + \sum_{k=1}^{\infty}\frac{1}{k!}\!\left(1 - \frac{2}{\binom{j+k-1}{k}}\right)z^k.
+\]
+Here the $k = 1$ coefficient is $\ge 0$ and every $k \ge 2$ coefficient is strictly positive, so $\tilde{h}_j(0) = -1 < 0$, $\tilde{h}_j'(z) > 0$ on $(0, \infty)$, and $\tilde{h}_j(z) \to +\infty$. Thus $\tilde{h}_j$ has a unique positive root $z_* > z_0$, with $\partial_z^2 D_j(z_*, t_*) = C_j(z_*) g_j''(z_*) = \frac{z_*^{j-1}}{(j-1)! C_j(z_*)}\tilde{h}_j'(z_*) > 0$. Since $\tilde{h}_j(z)$ increases strictly with $j$ for each $z > 0$, $z_*(j)$ decreases strictly with $j$; for $j \ge 4$, $\tilde{h}_j(1) \ge e - 2 - \frac{2}{j-1} \ge e - \frac{8}{3} > 0$, forcing $z_*(j) < 1$.
+\end{proof}
+
+\begin{lemma}[Strict Real-Pole Dominance on {[}$t_*, 0${)}]\label{lem:asymp-rouche}
+For every $j \ge 2$ and $r \in (0, z_*(j)]$,
+\[
+  |1 - A_j(r e^{i\theta})|^2 - (A_j(r) - 1)^2 = 2\sum_{d=1}^{j-1} c_d(r)\,(1 - \cos d\theta), \qquad
+  c_d(r) := \frac{r^d}{d!} - \sum_{b=1}^{j-1-d}\frac{r^{2b+d}}{b!(b+d)!} > 0.
+\]
+Consequently, $|1 - A_j(r e^{i\theta})| > |1 - A_j(r)|$ for all $\theta \in (0, \pi]$. By Rouch\'e's theorem (with $t_s = s t$ as $s \uparrow 1^-$) and Hurwitz's theorem, for $t \in (t_*, 0)$ the smaller real root $z_1(t) \in (z_0, z_*)$ is the unique root of $D_j(z, t) = 0$ in $|z| \le z_1(t)$ (simple), and at $t = t_*$ the double root $z_*$ is the unique root in $|z| \le z_*$.
+\end{lemma}
+
+\begin{proof}
+Positivity of $c_d(r)$ holds trivially for $j = 2$ ($c_1 = r$), for $j = 3$ since $z_*(3) < \sqrt{2}$, and for $j \ge 4$ since $r < 1$ implies $\sum_{b=1}^{j-1-d} \frac{d!}{b!(b+d)!} r^{2b} < \sum_{b=1}^{\infty} \frac{1}{b!(b+1)!} = I_1(2) - 1 \approx 0.5906 < 1$. Since $|C_j(r e^{i\theta})| < C_j(r)$ for $\theta \in (0, \pi]$, we have $|s t C_j(z)| < |1 - A_j(z)|$ on $|z| = z_1(t)$ for all $s \in (0, 1)$, proving uniqueness in $|z| \le z_1(t)$ as $s \uparrow 1^-$.
+\end{proof}
+
+\subsection{Boundary Scaling Regimes: Region~I and Region~III}
+
+\begin{lemma}[Region~I: Uniform Coalescence Near $t_*$]\label{lem:asymp-reg1}
+Fix $j \ge 2$ and set $\alpha_j := \sqrt{\frac{2 C_j(z_*)}{z_*^2 \partial_z^2 D_j(z_*, t_*)}} > 0$. By Lemma~\ref{lem:asymp-rouche}, there exist $\rho_j > z_*$ and $\delta_j > 0$ such that for $t \in [t_* - \delta_j, t_* + \delta_j]$, $D_j(z, t)$ has exactly two zeros $z_\pm(t)$ in $|z| < \rho_j$. Uniformly for $u \in [-U, U]$ with $t = t_* - u/n^2$,
+\[
+  a_n\!\left(t_* - \frac{u}{n^2}\right) = \frac{2n}{z_*^{n+2}\partial_z^2 D_j(z_*, t_*)}\left(\frac{\sin(\alpha_j\sqrt{u})}{\alpha_j\sqrt{u}} + O_U(n^{-1})\right)
+\]
+(where $\frac{\sin(\alpha_j\sqrt{u})}{\alpha_j\sqrt{u}}$ denotes $\frac{\sinh(\alpha_j\sqrt{-u})}{\alpha_j\sqrt{-u}}$ for $u < 0$). In particular, $a_n(t) > 0$ on $[t_*, 0]$ for large $n$, and for any fixed $K \in \mathbb{N}$ and $U = ((K + \frac{1}{2})\pi/\alpha_j)^2$, $O_{n,j}(t)$ has exactly $K$ simple real roots in $[t_* - U/n^2, t_*]$ strictly interlacing with those of $O_{n+1,j}(t)$.
+\end{lemma}
+
+\begin{proof}
+Shift the Cauchy contour to $|z| = \rho_j$ (remainder $O(\rho_j^{-n})$), expand $D_j(z_* + \zeta, t_* - u/n^2) = \frac{1}{2}D''\zeta^2 + \frac{C_* u}{n^2} + O(|\zeta|^3 + |\zeta|u/n^2)$ with $\zeta = \frac{z_*}{n}w$, and evaluate the two residues at $w_\pm = \pm i \alpha_j \sqrt{u} + O(n^{-1})$. Comparing consecutive root shifts $\frac{2k^2\pi^2}{\alpha_j^2 n^3}$ against the $O(n^{-4})$ refinement error gives strict interlacing for large $n$.
+\end{proof}
+
+\begin{lemma}[Region~III: Mittag--Leffler Scaling Limit]\label{lem:asymp-reg3}
+Write $n = m j + r$ ($0 \le r \le j - 1$) and $x := j!\left(\frac{j+2}{j(j+1)}\right)^j \frac{n^j}{-t}$. As $n \to \infty$ along fixed $r$, uniformly for $x$ in compact subsets of $\mathbb{C} \setminus \{0\}$,
+\[
+  \frac{(-1)^m x^m}{n^n \left(\frac{j+2}{j(j+1)}\right)^n}\,a_n(t) \longrightarrow E_{j, r+1}(-x) := \sum_{\ell=0}^{\infty}\frac{(-x)^\ell}{(\ell j + r)!}.
+\]
+Furthermore, every $E_{j, r+1}(-x)$ belongs to $\mathcal{LP}^+$ (with all zeros real, simple, and strictly positive) and satisfies the strict interlacing identities $E_{j, r+1}(-x) = (j x \frac{d}{dx} + r + 1) E_{j, r+2}(-x)$ ($0 \le r \le j - 2$) and $\frac{d}{dx} E_{j, 1}(-x) = -\frac{1}{j} E_{j, j}(-x)$. By Hurwitz's theorem, for any $X > 0$ avoiding the zeros of $E_{j,r+1}(-x)$, all roots of $O_{n,j}(t)$ in $|t| \ge j!\left(\frac{j+2}{j(j+1)}\right)^j \frac{n^j}{X}$ are real, simple, negative, and strictly interlacing for large $n$.
+\end{lemma}
+
+\begin{proof}
+Substituting $z = w/n$ yields $j$ roots $w_k = \frac{j(j+1)}{j+2} x^{1/j}\omega_k\big(1 - \frac{x^{1/j}\omega_k}{n} + O(n^{-2})\big)$ ($\omega_k = e^{i(2k+1)\pi/j}$) with $z_k \partial_z D_j(z_k, t) = -j + O(n^{-1})$; summing residues produces $E_{j, r+1}(-x) + O(n^{-1})$. Factoring $(\ell j + r)! = r!\, j^{j\ell}\prod_{s=1}^j ((r+s)/j)_\ell$ expresses $E_{j, r+1}(-x)$ via $j - 1$ Bessel-type P\'olya--Schur multiplier sequences $1/(a)_\ell$ applied to $e^{-x/j^j} \in \mathcal{LP}^+$, and Rolle's theorem gives strict interlacing.
+\end{proof}
+
+\subsection{Unconditional Proof of Global Pole Dominance and Phase Monotonicity}
+
+Set $S_j := \{r e^{i\theta} : 0 < r \le z_*(j),\; 0 < \theta \le \pi/j\}$ and $S_j^\circ := \{r e^{i\theta} : 0 < r < z_*(j),\; 0 < \theta < \pi/j\}$.
+
+\begin{lemma}[Pole-Free Disk, Sector Monotonicity, Boundary Positivity, and Tail Dominance]\label{lem:asymp-H13}
+For every $j \ge 2$:
+\begin{enumerate}
+  \item \emph{(Pole-free disk)} $C_j(z) \neq 0$ for all $0 < |z| \le z_*(j)$.
+  \item \emph{(Sector monotonicity)} $\operatorname{Im}\!\left(\frac{z g_j'(z)}{g_j(z)}\right) = -\operatorname{Im}\!\left(\frac{z A_j'(z)}{1 - A_j(z)} + \frac{z C_j'(z)}{C_j(z)}\right) < 0$ for all $z \in S_j$; equivalently $\partial_\theta \log |g_j(r e^{i\theta})| > 0$ on $S_j$.
+  \item \emph{(Boundary positivity on $\partial S_j$)} $\operatorname{Im} g_j(z_*(j) e^{i\theta}) > 0$ for all $\theta \in (0, \pi/j]$, and $\operatorname{Im} g_j(r e^{i\pi/j}) > 0$ for all $r \in (0, z_*(j)]$.
+  \item \emph{(Tail dominance)} $|g_j(r e^{i\theta})| > |g_j(r e^{i\pi/j})|$ for all $r \in (0, z_*(j)]$ and $\theta \in (\pi/j, \pi]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $r = |z| \le z_*(j)$, $j!|\widetilde{C}_j(z)| \ge 1 - \sum_{m=1}^{\infty} \frac{r^m}{(j+1)_m}$, which exceeds $1 - \frac{e^{1.10}-1}{4} > 0.49$ ($j \ge 3$) and $1 - \frac{1.6}{3} - \frac{1.6^2}{12(1 - 1.6/5)} > 0.15$ ($j = 2$).
+
+(2) Differentiating Lemma~\ref{lem:asymp-rouche} in $\theta$ gives $\operatorname{Im}(z A_j'(z)\overline{(1 - A_j(z))}) = \sum_{d=1}^{j-1} d\,c_d(r)\sin(d\theta) > 0$ on $S_j$ (since $c_d(r) > 0$ and $0 < d\theta < \pi$). For $C_j$, $\operatorname{Im}(z C_j'/C_j) = \operatorname{Im}(z \widetilde{C}_j'/\widetilde{C}_j)$ and $(j!)^2 \operatorname{Im}(z \widetilde{C}_j'(z)\overline{\widetilde{C}_j(z)}) = \sum_{d=1}^{\infty} d\,b_d(r)\sin(d\theta)$ with $b_d(r) := \sum_{m=0}^{\infty} \frac{r^{2m+d}}{(j+1)_m(j+1)_{m+d}} > 0$. For $j \ge 4$ ($r < 1$), $b_1 \ge \frac{r}{j+1}$ and $b_d \le \frac{25}{24}\frac{r^d}{(j+1)\cdot 6\cdot 7^{d-2}}$ ($d \ge 2$) give $\sum_{d=2}^{\infty} d^2 b_d < 0.991 b_1$, proving positivity on all of $(0, \pi)$; for $j = 3$ ($r < 1.10$), Chebyshev decomposition $U_0, U_1, U_2$ gives $\frac{1}{\sin\theta}\sum_{d \ge 1} d b_d \sin(d\theta) \ge b_1 - 3b_3 - \frac{b_2^2}{3b_3} - \sum_{d \ge 4} d^2 b_d > 0.095r$ on all of $(0, \pi)$; for $j = 2$ ($r < 1.60$), splitting $(0, \pi/2]$ at $\pi/3$ gives $b_1 - \sum_{d \ge 4} d^2 b_d > 0.179r$ ($\theta \le \pi/3$) and $b_1\frac{\sqrt{3}}{2} - \sum_{d \ge 3} d b_d > 0.226r$ ($\theta > \pi/3$).
+
+(3) On $|z| = z_*$, $|C_j(z_* e^{i\theta})|^2 \operatorname{Im} g_j(z_* e^{i\theta}) = \sum_{k=1}^{\infty} \alpha_k(z_*)\sin(k\theta)$, where $\alpha_k > 0$ ($1 \le k < j$), $\alpha_k < 0$ ($k \ge j$), and $\sum_{k=1}^{\infty} k\,\alpha_k(z_*) = |C_j(z_*)|^2 \operatorname{Re}(z_* g_j'(z_*)) = 0$. Rewriting via $\sin(k\theta) - \frac{k}{j}\sin(j\theta)$ leaves every term $1 \le k \le K(\theta) := \lfloor 2\pi/\theta \rfloor$ ($\ge 2j$) nonnegative on $(0, \pi/j]$, while the single $k = j - 1$ term $\alpha_{j-1}\big(\sin((j-1)\theta) - \frac{j-1}{j}\sin(j\theta)\big)$ dominates $\sum_{k > K(\theta)} |\alpha_k| \le \frac{15}{11}\frac{z_*^{K+1}}{(K+1)!}$ uniformly across all $\theta \in (0, \pi/j]$ and $j \ge 2$. On the ray $z = r e^{i\pi/j}$, $r^j |\widetilde{C}_j|^2 \operatorname{Im} g_j(r e^{i\pi/j}) = \sum_{m=0}^{\infty}\frac{r^m}{(j+m)!}\sin\frac{m\pi}{j} + \sum_{a=1}^{j-1}\sum_{m=0}^{\infty}\frac{r^{a+m}}{a!(j+m)!}\sin\frac{(a-m)\pi}{j} > 0$, since all $m = 0, 1$ terms are nonnegative and the $a = 1, m = 0$ term dominates all negative $m \ge 2$ contributions.
+
+(4) For $j \ge 4$, $\partial_\theta |\widetilde{C}_j|^2 < 0$ on $(0, \pi)$ leaves only $|1 - A_j(r e^{i\theta})| > |1 - A_j(r e^{i\pi/j})|$. On $(\pi/j, \pi/2]$, $\partial_\theta |1 - A_j|^2 > 0$ holds via $c_1 - 3c_3 > 0$ ($j = 4$), positive Chebyshev coefficients in $\cos\theta \in [0, 1]$ ($j = 5$), and $\frac{1}{2}\partial_\theta|2 - e^z|^2 \ge (1 - r^2)r\sin\theta$ dominating $C_j$-errors ($j \ge 6$). On $[\pi/2, \pi]$, writing $x = r\cos\theta = -r s$ ($s \in [0, 1]$) gives $|2 - e^z|^2 \ge (1 + rs(1 - \frac{rs}{2}))^2 + 2(1 - rs)r^2(1 - s^2)(1 - \frac{r^2}{12}) > (|2 - e^{r e^{i\pi/4}}| + 2 C_4(r))^2 \ge (|2 - e^{r e^{i\pi/j}}| + 2 C_j(r))^2$. For $j = 3$, $\partial_\theta |1 - A_3|^2 > 0$ on $(\pi/3, \pi/2]$, while on $[\pi/2, \pi]$ the concave quadratic $N(\theta) := |1 - A_3(r e^{i\theta})|^2$ in $-\cos\theta \in [0, 1]$ satisfies $\min(N(\pi/2), N(\pi))/N(\pi/3) > |\widetilde{C}_3(ri)|^2/|\widetilde{C}_3(r e^{i\pi/3})|^2$ for all $r \le 1.092$. For $j = 2$, $|1 - A_2|^2 = 1 - 2r\cos\theta + r^2$ increases on $(0, \pi]$ while the $d \le 5$ Chebyshev expansion of $-\partial_\theta |\widetilde{C}_2|^2 / \sin\theta$ is $> 0.058 r$ on $[\pi/2, \pi)$.
+\end{proof}
+
+\begin{proposition}[Hypothesis (H) Holds Unconditionally for All $j \ge 2$]\label{prop:asymp-H}
+For every $j \ge 2$ and every $t \in (-\infty, t_*(j))$, the conjugate root pair $z_{1,\pm}(t) = r_1(t) e^{\pm i\theta_1(t)}$ emerging from $z_*(j)$ satisfies:
+\begin{enumerate}
+  \item $z_{1,\pm}(t)$ are the unique smallest-modulus roots of $D_j(z, t) = 0$ in $\mathbb{C}$ (all other roots satisfy $|z_k(t)| > r_1(t)$).
+  \item $\theta_1'(t) < 0$ for all $t \in (-\infty, t_*)$, so $\theta_1(t)$ increases strictly from $0$ to $\pi/j$ as $t$ decreases from $t_*$ to $-\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix $t < t_*$. Around the indented sector $S_{j,\varepsilon} := \{\varepsilon < |z| < z_*,\; 0 < \arg z < \pi/j\}$ ($\varepsilon > 0$ small), $g_j(z) - t$ is strictly positive on $[\varepsilon, z_*]$, stays strictly in $\operatorname{Im} > 0$ along $|z| = z_*$ and $\arg z = \pi/j$ (Lemma~\ref{lem:asymp-H13}(3)), and behaves as $\frac{j!}{\varepsilon^j}e^{-ij\theta}$ across the lower half-plane on $|z| = \varepsilon$, giving winding number $+1$. By Lemma~\ref{lem:asymp-H13}(1) and the Argument Principle, $D_j(z, t) = 0$ has a unique zero $z_1(t) = r_1(t) e^{i\theta_1(t)} \in S_j^\circ$ (forcing $r_1(t) < z_*$ and $0 < \theta_1(t) < \pi/j$, matching Lemma~\ref{lem:asymp-reg1} as $t \to t_*^-$). Writing $W(z) := z g_j'(z)/g_j(z) = U + i V$, differentiating $g_j(z_1(t)) = t < 0$ yields $\theta_1'(t) = \frac{-V}{t(U^2 + V^2)} < 0$ since $V < 0$ (Lemma~\ref{lem:asymp-H13}(2)), proving (2) (with $\theta_1(t) \to \pi/j$ as $t \to -\infty$ by Lemma~\ref{lem:asymp-reg3}).
+
+By Lemma~\ref{lem:asymp-H13}(2) and~(4) together with $g_j(r_1(t)) \in (t_*, +\infty]$, $D_j(z, t)$ vanishes on $|z| = r_1(t)$ only at the two simple roots $z_{1,\pm}(t)$. Hence $F(z, t) := D_j(z, t) / ((z - z_1(t))(z - \overline{z_1(t)}))$ is non-vanishing on $|z| = r_1(t)$ for every $t \in (-\infty, t_*)$, so its zero count inside $|z| < r_1(t)$ is constant in $t \in (-\infty, t_*)$ and vanishes near $t_*^-$ (Lemma~\ref{lem:asymp-reg1}), proving (1).
+\end{proof}
+
+\subsection{Region~II and Main Asymptotic Theorem}
+
+\begin{theorem}[Asymptotic Real-Rootedness and Interlacing for All $j \ge 2$]\label{thm:asymp-all-j}
+For every $j \ge 2$, there exists $N_0(j)$ such that for all $n \ge N_0(j)$, $O_{n,j}(t)$ has $\lfloor n/j \rfloor$ simple strictly negative real roots and $O_{n,j}(t) \precstr O_{n+1,j}(t)$.
+\end{theorem}
+
+\begin{proof}
+Choose $X > 0$ large (independent of $n$, avoiding all zeros of $E_{j,r+1}(-x)$) so that at $t = -M_n := -j!(\frac{j+2}{j(j+1)})^j \frac{n^j}{X}$, Lemma~\ref{lem:asymp-reg3} suppresses all non-dominant poles by $< 1/100$. By Proposition~\ref{prop:asymp-H}(1) and compactness, across Region~II $[-M_n, t_* - U/n^2]$,
+\[
+  a_n(t) = \frac{2}{|D_j'(z_1(t), t)|\, r_1(t)^{n+1}}\Big(\cos\Phi_n(t) + \eta_n(t)\Big), \qquad
+  \Phi_n(t) := (n+1)\theta_1(t) + \phi(t),
+\]
+with $|\eta_n(t)| < 1/50$, where $\phi(t) := \arg(-D_j'(z_1(t), t))$ tends to $-\frac{\pi}{2}$ as $t \to t_*^-$ and $-\frac{\pi}{j} \pmod{2\pi}$ as $t \to -\infty$. By Proposition~\ref{prop:asymp-H}(2), $\Phi_n'(t) < 0$ for large $n$, so half-integer multiples of $\pi$ yield sign changes matching smoothly at $t_* - U/n^2$ with Lemma~\ref{lem:asymp-reg1} and at $-M_n$ with Lemma~\ref{lem:asymp-reg3} ($\Phi_n(-M_n) = m\pi - (X^{1/j}\sin\frac{\pi}{j} - \frac{r\pi}{j}) + O(n^{-1})$). Together with $a_n(t) > 0$ on $[t_*, \infty)$, this accounts for all $\lfloor n/j \rfloor$ roots. Strict interlacing follows from Lemma~\ref{lem:asymp-reg1} in Region~I, Lemma~\ref{lem:asymp-reg3} in Region~III, and $\Phi_{n+1}(t) - \Phi_n(t) = \theta_1(t) \in (\frac{\alpha_j\sqrt{U}}{n}, \frac{\pi}{j})$ in Region~II (noting that on $[-T_j, t_* - U/n^2]$ a uniformly separated third pole gives $|\eta_n(t)| = O((1+c_0)^{-n}) \ll 1/n \ll \theta_1(t)$, while on $[-M_n, -T_j]$, $\theta_1(t) \ge \theta_1(-T_j) > 0$).
+\end{proof}
 
 \begin{thebibliography}{9}
 \bibitem{AlexanderssonOpen}
