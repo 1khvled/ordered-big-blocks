@@ -25,7 +25,11 @@ Refining $O_{n,2}(t)$ by the last element $k$ of the underlying permutation prod
 - `docs/proof_j3_j4.md` — Standalone Markdown proof of $j = 3$ ($y = 0$ unconditional; $y = 1$ obstruction and reduction) and $j = 4$ boundaries.
 - `docs/proof_asymptotic_general_j.md` — Standalone Markdown proof of asymptotic real-rootedness and strict interlacing for all $j \ge 2$ and $n \ge N_0(j)$, including the complete analytic proof of Hypothesis (H).
 - `lean/` — Standalone Lean 4 formalization of the full $j = 2$ theorem (zero `sorry`s, zero custom axioms; parameterized over any ordered field `RealField R` with polynomial IVT and Rolle's theorem, instantiated by $\mathbb{R}$, plus kernel-verified `decide` proofs for $O_1, \dots, O_5$ and convolution agreement through $n = 8$).
-- `lean_mathlib/AsymptoticOrderedBigBlock.lean` — Mathlib4 (v4.36.0) formalization of the algebraic & real-analytic core of Lemmas 1, 2(1), and 4 (not built inside standalone `lean/`).
+- `lean_mathlib/` — Mathlib4 (v4.36.0) formalizations (zero `sorry`s, zero custom axioms; external to the standalone `lean/` Lake build):
+  - `OrderedBigBlockJ2.lean` — Mathlib4 formalization of the full $j = 2$ theorem over `Polynomial ℝ`.
+  - `OrderedBigBlockJ3.lean` — Mathlib4 formalization of $j = 3$ Steps A, B, C (including Lemma 2.3), the $y$-Obstruction Theorem, and the full $j = 3$ reduction.
+  - `OrderedBigBlockJ3Y0Full.lean` — End-to-end Mathlib4 proof of Theorem 1 for $j = 3, y = 0$ (`alexandersson_j3_y0_full`).
+  - `AsymptoticOrderedBigBlock.lean` — Mathlib4 formalization of the algebraic & real-analytic core of Lemmas 1, 2(1), and 4 (with `AnalyticPoleHypotheses` referencing the complex-analytic proof in `docs/proof_asymptotic_general_j.md`).
 - `scripts/verify_j2.py` — Exact SymPy verification of Proposition 2.1, Lemma 3.1, and strict interlacing for $n \le 20$.
 - `scripts/verify_j3_j4.py` — Exact SymPy verification of Lemmas 2.1–2.3 ($j = 3$), the $y$-Obstruction counterexamples, $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ ($4 \le n \le 15$), and the $j = 4$ interlacing chain ($n \le 11$).
 - `scripts/verify_asymptotic_j.py` — 50-digit mpmath + SymPy verification of Lemmas 1–4, Lemmas H0–H3, Proposition H, and finite-$n$ interlacing ($j = 2..5$, $n \le 25$).
