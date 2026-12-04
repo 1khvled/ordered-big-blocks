@@ -14,31 +14,31 @@ Refining $O_{n,2}(t)$ by the last element $k$ of the underlying permutation prod
 
 | Case | Status | Proof & Verification |
 | :--- | :--- | :--- |
-| **$j = 2$, full ($O_{n,2}(t)$)** | **Proved unconditionally** ($\forall\, n \ge 1$) | Full proof ([`docs/proof_j2_full.md`](docs/proof_j2_full.md)), machine-checked in Lean 4 (`lean/`), verified in SymPy ($n \le 20$) |
-| **$j = 3$, no $2$-blocks ($y = 0$)** | **Proved unconditionally** ($\forall\, n \ge 1$) | Explicit general-$n$ proof ([`docs/proof_j3_j4.md`](docs/proof_j3_j4.md)), Mathlib4 proof (`lean_mathlib/OrderedBigBlockJ3Y0Full.lean`), verified in SymPy ($4 \le n \le 14$) |
-| **All $j \ge 2$, asymptotic ($n \ge N_0(j)$)** | **Proved unconditionally** ($\forall\, n \ge N_0(j)$) | Three-regime proof + full proof of Hypothesis (H) ([`docs/proof_asymptotic_general_j.md`](docs/proof_asymptotic_general_j.md)), Mathlib4 core (`lean_mathlib/AsymptoticOrderedBigBlock.lean`), verified to 50 digits (`verify_asymptotic_j.py`) |
-| **$j = 3$, full ($y = 1$)** | **Reduced** (small $n$); proved for $n \ge N_0(3)$ | Steps A, B, C proved for all $n$ (`OrderedBigBlockJ3.lean`); $y$-Obstruction proved; Step D reduced to $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ (verified $4 \le n \le 15$) |
-| **$j = 4$, full ($y_2 = y_3 = 1$)** | **Reduced / Open** (small $n$); proved for $n \ge N_0(4)$ | Step B proved; Step C ($c_k = k - 1$) verified ($5 \le n \le 12$); 2-step Step A breaks at $(n, k) = (7, 7)$ |
+| **<i>j</i> = 2, full (<i>O</i><sub><i>n</i>,2</sub>(<i>t</i>))** | **Proved unconditionally** (∀ <i>n</i> ≥ 1) | Full proof ([`docs/proof_j2_full.md`](docs/proof_j2_full.md)), machine-checked in Lean 4 (`lean/`), verified in SymPy (<i>n</i> ≤ 20) |
+| **<i>j</i> = 3, no 2-blocks (<i>y</i> = 0)** | **Proved unconditionally** (∀ <i>n</i> ≥ 1) | Explicit general-<i>n</i> proof ([`docs/proof_j3_j4.md`](docs/proof_j3_j4.md)), Mathlib4 proof (`lean_mathlib/OrderedBigBlockJ3Y0Full.lean`), verified in SymPy (4 ≤ <i>n</i> ≤ 14) |
+| **All <i>j</i> ≥ 2, asymptotic (<i>n</i> ≥ <i>N</i><sub>0</sub>(<i>j</i>))** | **Proved unconditionally** (∀ <i>n</i> ≥ <i>N</i><sub>0</sub>(<i>j</i>)) | Three-regime proof + full proof of Hypothesis (H) ([`docs/proof_asymptotic_general_j.md`](docs/proof_asymptotic_general_j.md)), Mathlib4 core (`lean_mathlib/AsymptoticOrderedBigBlock.lean`), verified to 50 digits (`verify_asymptotic_j.py`) |
+| **<i>j</i> = 3, full (<i>y</i> = 1)** | **Reduced** (small <i>n</i>); proved for <i>n</i> ≥ <i>N</i><sub>0</sub>(3) | Steps A, B, C proved for all <i>n</i> (`OrderedBigBlockJ3.lean`); <i>y</i>-Obstruction proved; Step D reduced to <i>Q&#771;</i><sub><i>n</i></sub> ≺<sub>str</sub> <i>O</i><sub><i>n</i>−1,3</sub> (verified 4 ≤ <i>n</i> ≤ 15) |
+| **<i>j</i> = 4, full (<i>y</i><sub>2</sub> = <i>y</i><sub>3</sub> = 1)** | **Reduced / Open** (small <i>n</i>); proved for <i>n</i> ≥ <i>N</i><sub>0</sub>(4) | Step B proved; Step C (<i>c</i><sub><i>k</i></sub> = <i>k</i> − 1) verified (5 ≤ <i>n</i> ≤ 12); 2-step Step A breaks at (<i>n</i>, <i>k</i>) = (7, 7) |
 
 ## Repository Layout
 
-- `paper/ordered_big_blocks.tex`, `paper/ordered_big_blocks.pdf` — arXiv-ready LaTeX paper and compiled PDF.
-- `docs/proof_j2_full.md` — Standalone Markdown proof of the full $j = 2$ theorem.
-- `docs/proof_j3_j4.md` — Standalone Markdown proof of $j = 3$ ($y = 0$ unconditional; $y = 1$ obstruction and reduction) and $j = 4$ boundaries.
-- `docs/proof_asymptotic_general_j.md` — Standalone Markdown proof of asymptotic real-rootedness and strict interlacing for all $j \ge 2$ and $n \ge N_0(j)$, including the complete analytic proof of Hypothesis (H).
-- `lean/` — Standalone Lean 4 formalization of the full $j = 2$ theorem (zero `sorry`s, zero custom axioms; parameterized over any ordered field `RealField R` with polynomial IVT and Rolle's theorem, instantiated by $\mathbb{R}$, plus kernel-verified `decide` proofs for $O_1, \dots, O_5$ and convolution agreement through $n = 8$).
+- `paper/ordered_big_blocks.tex`, `paper/ordered_big_blocks.pdf` — arXiv-ready LaTeX paper and compiled 15-page PDF.
+- `docs/proof_j2_full.md` — Standalone Markdown proof of the full <i>j</i> = 2 theorem.
+- `docs/proof_j3_j4.md` — Standalone Markdown proof of <i>j</i> = 3 (<i>y</i> = 0 unconditional; <i>y</i> = 1 obstruction and reduction) and <i>j</i> = 4 boundaries.
+- `docs/proof_asymptotic_general_j.md` — Standalone Markdown proof of asymptotic real-rootedness and strict interlacing for all <i>j</i> ≥ 2 and <i>n</i> ≥ <i>N</i><sub>0</sub>(<i>j</i>), including the complete analytic proof of Hypothesis (H).
+- `lean/` — Standalone Lean 4 formalization of the full <i>j</i> = 2 theorem (zero `sorry`s, zero custom axioms; parameterized over any ordered field `RealField R` with polynomial IVT and Rolle's theorem, instantiated by ℝ, plus kernel-verified `decide` proofs for <i>O</i><sub>1</sub>, …, <i>O</i><sub>5</sub> and convolution agreement through <i>n</i> = 8).
 - `lean_mathlib/` — Mathlib4 (v4.36.0) formalizations (zero `sorry`s, zero custom axioms; external to the standalone `lean/` Lake build):
-  - `OrderedBigBlockJ2.lean` — Mathlib4 formalization of the full $j = 2$ theorem over `Polynomial ℝ`.
-  - `OrderedBigBlockJ3.lean` — Mathlib4 formalization of $j = 3$ Steps A, B, C (including Lemma 2.3), the $y$-Obstruction Theorem, and the full $j = 3$ reduction.
-  - `OrderedBigBlockJ3Y0Full.lean` — End-to-end Mathlib4 proof of Theorem 1 for $j = 3, y = 0$ (`alexandersson_j3_y0_full`).
+  - `OrderedBigBlockJ2.lean` — Mathlib4 formalization of the full <i>j</i> = 2 theorem over `Polynomial ℝ`.
+  - `OrderedBigBlockJ3.lean` — Mathlib4 formalization of <i>j</i> = 3 Steps A, B, C (including Lemma 2.3), the <i>y</i>-Obstruction Theorem, and the full <i>j</i> = 3 reduction.
+  - `OrderedBigBlockJ3Y0Full.lean` — End-to-end Mathlib4 proof of Theorem 1 for <i>j</i> = 3, <i>y</i> = 0 (`alexandersson_j3_y0_full`).
   - `AsymptoticOrderedBigBlock.lean` — Mathlib4 formalization of the algebraic & real-analytic core of Lemmas 1, 2(1), and 4 (with `AnalyticPoleHypotheses` referencing the complex-analytic proof in `docs/proof_asymptotic_general_j.md`).
-- `scripts/verify_j2.py` — Exact SymPy verification of Proposition 2.1, Lemma 3.1, and strict interlacing for $n \le 20$.
-- `scripts/verify_j3_j4.py` — Exact SymPy verification of Lemmas 2.1–2.3 ($j = 3$), the $y$-Obstruction counterexamples, $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ ($4 \le n \le 15$), and the $j = 4$ interlacing chain ($n \le 11$).
-- `scripts/verify_asymptotic_j.py` — 50-digit mpmath + SymPy verification of Lemmas 1–4, Lemmas H0–H3, Proposition H, and finite-$n$ interlacing ($j = 2..5$, $n \le 25$).
+- `scripts/verify_j2.py` — Exact SymPy verification of Proposition 2.1, Lemma 3.1, and strict interlacing for <i>n</i> ≤ 20.
+- `scripts/verify_j3_j4.py` — Exact SymPy verification of Lemmas 2.1–2.3 (<i>j</i> = 3), the <i>y</i>-Obstruction counterexamples, <i>Q&#771;</i><sub><i>n</i></sub> ≺<sub>str</sub> <i>O</i><sub><i>n</i>−1,3</sub> (4 ≤ <i>n</i> ≤ 15), and the <i>j</i> = 4 interlacing chain (<i>n</i> ≤ 11).
+- `scripts/verify_asymptotic_j.py` — 50-digit mpmath + SymPy verification of Lemmas 1–4, Lemmas H0–H3, Proposition H, and finite-<i>n</i> interlacing (<i>j</i> = 2..5, <i>n</i> ≤ 25).
 
 ## Reproduction
 
-### 1. Lean 4 Formal Verification (Full $j = 2$ Theorem)
+### 1. Lean 4 Formal Verification (Full <i>j</i> = 2 Theorem)
 
 ```bash
 cd lean
@@ -62,6 +62,10 @@ python scripts/verify_j2.py
 python scripts/verify_j3_j4.py
 python scripts/verify_asymptotic_j.py
 ```
+
+## Credits & AI Workflow
+
+The proofs, algebraic identities, counterexamples, formalizations, and verification suites in this repository were developed under a human-directed multi-agent AI workflow by **Khaled Abdelli** with AI agents **Neon**, **Hydrogen**, **HY4**, **Flash**, **DeepSeek v4.1**, and **1017**.
 
 ## Archiving & Citation
 
