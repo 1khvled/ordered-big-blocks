@@ -1,5 +1,9 @@
 # Ordered Big-Block Conjecture (`O_{n,j}(t)`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24833865.svg)](https://doi.org/10.5281/zenodo.24833865)
+
+**Author:** Khaled Abdelli
+
 **Main Results (`v1.2.0`):**
 1. **Complete, unconditional, Lean 4-verified proof for $j = 2$** (`OrderedBigBlockJ2.alexandersson_j2_full` & standalone `OrderedBigBlocks.J2.alexandersson_j2_full`) of [Per Alexandersson's Ordered Big-Block Conjecture](https://www.symmetricfunctions.com/realRootedOpenProblems.htm).
 2. **Complete, unconditional, Lean 4-verified proof for $j = 3$ without $2$-blocks ($y = 0$)** (`OrderedBigBlockJ3Y0Full.alexandersson_j3_y0_full`), a restricted subfamily of the full $y = 1$ SymCat conjecture.
@@ -12,11 +16,11 @@
 
 | Case | Status | Verification |
 | :--- | :--- | :--- |
-| **$j = 2$, full ($O_{n,2}(t)$)** | **Main Theorem 1** (proved $\forall\, n \ge 1$) | Lean 4 end-to-end (`propext`, `Classical.choice`, `Quot.sound` only) + SymPy ($n \le 20$) |
-| **$j = 3$, no $2$-blocks ($y = 0$, restricted)** | **Main Theorem 2** (proved $\forall\, n \ge 1$) | Lean 4 end-to-end (`propext`, `Classical.choice`, `Quot.sound` only) + SymPy ($n \le 14$) |
-| **$j = 3$, full ($y = 1$)** | **Reduced** to $\widetilde{Q}_n \prec_{\mathrm{str}} O_{n-1,3}$ | Steps A–C proved; $y$-Obstruction proved; $\widetilde{Q}_n$ verified ($n \le 15$) |
-| **$j = 4$, full ($y_2 = y_3 = 1$)** | **Partial** (structural boundary) | Step B proved; Step C verified ($n \le 12$); 2-step Step A fails at $(7,7)$ |
-| **General $j \ge 2$, asymptotic** | **Conjectural outline** | Lemmas 1, 2, 4, H0–H2 proved (fixed in `v1.2.0`); 50-digit `mpmath` audit; bulk error / overlap root count / $N_0(j)$ open |
+| **<i>j</i> = 2, full (<i>O</i><sub><i>n</i>,2</sub>(<i>t</i>))** | **Main Theorem 1** (proved ∀ <i>n</i> ≥ 1) | Lean 4 end-to-end (`propext`, `Classical.choice`, `Quot.sound` only) + SymPy (<i>n</i> ≤ 20) |
+| **<i>j</i> = 3, no 2-blocks (<i>y</i> = 0, restricted)** | **Main Theorem 2** (proved ∀ <i>n</i> ≥ 1) | Lean 4 end-to-end (`propext`, `Classical.choice`, `Quot.sound` only) + SymPy (<i>n</i> ≤ 14) |
+| **<i>j</i> = 3, full (<i>y</i> = 1)** | **Reduced** to <i>Q&#771;</i><sub><i>n</i></sub> ≺<sub>str</sub> <i>O</i><sub><i>n</i>−1,3</sub> | Steps A–C proved; <i>y</i>-Obstruction proved; <i>Q&#771;</i><sub><i>n</i></sub> verified (<i>n</i> ≤ 15) |
+| **<i>j</i> = 4, full (<i>y</i><sub>2</sub> = <i>y</i><sub>3</sub> = 1)** | **Partial** (structural boundary) | Step B proved; Step C verified (<i>n</i> ≤ 12); 2-step Step A fails at (7, 7) |
+| **General <i>j</i> ≥ 2, asymptotic** | **Conjectural outline** | Lemmas 1, 2, 4, H0–H2 proved (fixed in `v1.2.0`); 50-digit `mpmath` audit; bulk error / overlap root count / <i>N</i><sub>0</sub>(<i>j</i>) open |
 
 ---
 
@@ -52,7 +56,7 @@ ordered-big-blocks/
 │   ├── ordered_big_blocks.tex   # Publication-ready LaTeX paper (v1.2.0)
 │   └── ordered_big_blocks.pdf   # Compiled PDF
 ├── docs/
-│   ├── proof_j2.md
+│   ├── proof_j2_full.md
 │   ├── proof_j3_j4.md
 │   └── proof_asymptotic_general_j.md
 └── scripts/
@@ -98,8 +102,13 @@ python3 scripts/verify_asymptotic_j.py
 
 ---
 
-## Citation & License
+## Credits & AI Workflow
+
+The proofs, algebraic identities, counterexamples, formalizations, and verification suites in this repository were developed under a human-directed multi-agent AI workflow by **Khaled Abdelli** with AI agents **Neon**, **Hydrogen**, **HY4**, **Flash**, **DeepSeek v4.1**, and **1017**.
+
+## Archiving, Citation & License
 
 - **Author:** Khaled Abdelli
+- **Zenodo Concept DOI:** [`10.5281/zenodo.24833865`](https://doi.org/10.5281/zenodo.24833865) (initial `v1.0.0` record: [`zenodo.org/records/24833866`](https://zenodo.org/records/24833866))
 - **Problem:** P. Alexandersson, *Open problems on real-rootedness* (SymCat).
-- **License:** MIT.
+- **License:** MIT. See [`LICENSE`](LICENSE).
