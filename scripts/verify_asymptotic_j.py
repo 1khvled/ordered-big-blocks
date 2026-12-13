@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-Numerical & symbolic verification of the unconditional asymptotic proof
+50-digit numerical & symbolic verification for the general-j conjectural outline
 for Alexandersson's Ordered Big-Block polynomials O_{n,j}(t) across all j >= 2:
   - Lemma 1: unique positive double root (z_*, t_*) and monotonicity z_*(j)
   - Lemma 2: c_d(r) > 0 and cosine-series real dominance
   - Lemma 3: Region I coalescence transition near t_*
-  - Lemma 4: Region III Mittag-Leffler scaling limit E_{j, r+1}(-x)
-  - Lemmas H0-H3 & Prop H: full Hypothesis (H) on S_j and (pi/j, pi] for j in {2,3,4,5,10,20,50}
+  - Lemma 4: Region III Mittag-Leffler scaling limit E_{j, r+1}(-x) & simplicity/interlacing
+  - Lemmas H0-H2 (fixed elementary bounds, including j=2 r=3/2 and j=3 r=21/20)
+  - Lemma H3 (50-digit numerical margin audit) & Prop H sector branch checks
   - Exact polynomial root-counting & strict interlacing O_{n,j} << O_{n+1,j} for j=2..5
 """
-import sys
 import sympy as sp
 import mpmath as mp
 
@@ -62,10 +62,21 @@ def find_zs(j):
     return mp.findroot(htilde, guess)
 
 
+def b_d_val(j, r, d):
+    s = mp.mpf(0)
+    jf = mp.factorial(j)
+    for a in range(60):
+        denom = (mp.factorial(j + a) / jf) * (mp.factorial(j + a + d) / jf)
+        term = r**(2 * a + d) / denom
+        s += term
+        if term < mp.mpf('1e-48'):
+            break
+    return s
+
+
 def O_poly_coeffs(n_max, j):
     """Return list a_n(t) = O_{n,j}(t)/n! as SymPy polynomials in t via 1/D_j(z,t)."""
     t = sp.Symbol('t')
-    # D_j(z, t) = 1 - sum_{k=1}^{j-1} z^k/k! - t sum_{k=j}^{n_max} z^k/k!
     d = [sp.Integer(1)] + [sp.Rational(-1, sp.factorial(k)) for k in range(1, j)] + [
         -t * sp.Rational(1, sp.factorial(k)) for k in range(j, n_max + 1)
     ]
@@ -80,7 +91,7 @@ def O_poly_coeffs(n_max, j):
 
 
 def test_lemmas_1_and_2():
-    print("[1/5] Checking Lemmas 1 & 2 (double root and real Rouché dominance)...")
+    print("[1/6] Checking Lemmas 1 & 2 (double root and real Rouché dominance)...")
     prev_zs = mp.inf
     for j in [2, 3, 4, 5, 10, 20, 50]:
         zs = find_zs(j)
@@ -90,17 +101,12 @@ def test_lemmas_1_and_2():
         if j >= 4:
             assert zs < 1, f"z_*({j}) >= 1"
         assert ts < 0
-        # Check D''(zs, ts) > 0
-        D2 = -Ap_val(j, zs) - (ts * (C_val(j, zs) + 2*zs**(j-1)/mp.factorial(j-1) + (j-1)*zs**(j-2)/mp.factorial(j-2)))
-        # Exact D'' = -A''(z) - t C''(z)
         A2 = sum(k * (k - 1) * zs**(k - 2) / mp.factorial(k) for k in range(2, j))
-        C2 = mp.exp(zs) - 1 - A2 - zs**(j - 2) / mp.factorial(j - 2) if j >= 2 else mp.exp(zs)
-        D2_exact = mp.re(-A2 - ts * (mp.exp(zs) - sum(k*(k-1)*zs**(k-2)/mp.factorial(k) for k in range(2, j))))
+        D2_exact = mp.re(-A2 - ts * (mp.exp(zs) - A2))
         assert D2_exact > 0, f"D'' <= 0 at j={j}"
-        # Check c_d(r) > 0 for 1 <= d <= j-1
         for d in range(1, j):
             cd = zs**d / mp.factorial(d) - sum(
-                zs**(2*b + d) / (mp.factorial(b) * mp.factorial(b + d))
+                zs**(2 * b + d) / (mp.factorial(b) * mp.factorial(b + d))
                 for b in range(1, j - d)
             )
             assert cd > 0, f"c_{d} <= 0 at j={j}"
@@ -108,7 +114,7 @@ def test_lemmas_1_and_2():
 
 
 def test_regions_I_and_III():
-    print("[2/5] Checking Lemmas 3 & 4 (Region I coalescence & Region III Mittag-Leffler)...")
+    print("[2/6] Checking Lemmas 3 & 4 (Region I coalescence & Region III Mittag-Leffler)...")
     for j in [2, 3, 4]:
         zs = find_zs(j)
         ts = mp.re(g_val(j, zs))
@@ -118,7 +124,6 @@ def test_regions_I_and_III():
         Cs = mp.re(C_val(j, zs))
         alpha_j = mp.sqrt(2 * Cs / (zs**2 * D2))
 
-        # Region I check at n=40, u=1.0
         n = 40
         t_sym, a_polys = O_poly_coeffs(n, j)
         u = mp.mpf('1.0')
@@ -128,7 +133,6 @@ def test_regions_I_and_III():
         rel_err = abs(an_num / lead - 1)
         assert rel_err < 0.06, f"Region I error too large at j={j}: {rel_err}"
 
-        # Region III O(1/n) convergence check for E_{j, r+1}(-x) at x=2.5
         K_const = mp.mpf(j + 2) / (j * (j + 1))
         x = mp.mpf('2.5')
         errs = []
@@ -144,19 +148,64 @@ def test_regions_I_and_III():
     print("      PASS")
 
 
+def test_fixed_H1_and_H2_bounds():
+    print("[3/6] Checking fixed elementary bounds in Lemmas H1 and H2(2)...")
+    # H1 at j=2: r = 3/2, z_*(2), and 1.60 -> > 0.09*r on (0, pi/3] and > 0.12*r on (pi/3, pi/2]
+    for r_val in [mp.mpf('1.5'), find_zs(2), mp.mpf('1.6')]:
+        b1 = b_d_val(2, r_val, 1)
+        sum4 = sum(d * d * b_d_val(2, r_val, d) for d in range(4, 40))
+        sum3 = sum(d * b_d_val(2, r_val, d) for d in range(3, 40))
+        assert (b1 - sum4) / r_val > mp.mpf('0.09'), f"H1(j=2, arc1) failed at r={r_val}"
+        assert (b1 * mp.sqrt(3) / 2 - sum3) / r_val > mp.mpf('0.12'), f"H1(j=2, arc2) failed at r={r_val}"
+
+    # H1 at j=3: r = 21/20, z_*(3), and 1.10 -> > 0.095*r
+    for r_val in [mp.mpf('1.05'), find_zs(3), mp.mpf('1.10')]:
+        b1 = b_d_val(3, r_val, 1)
+        b2 = b_d_val(3, r_val, 2)
+        b3 = b_d_val(3, r_val, 3)
+        sum4 = sum(d * d * b_d_val(3, r_val, d) for d in range(4, 40))
+        assert (b1 - 3 * b3 - b2**2 / (3 * b3) - sum4) / r_val > mp.mpf('0.095'), f"H1(j=3) failed at r={r_val}"
+
+    # H2(2) elementary negative-sum bound < 1 for all j >= 2 (and exact ratio > 12 at j=3, > 25 at j=4, > 3.92 at j=2)
+    for j, r_max in [(2, mp.mpf('1.60')), (3, mp.mpf('1.10')), (4, mp.mpf('1.0')), (5, mp.mpf('1.0')), (10, mp.mpf('1.0'))]:
+        jf = mp.factorial(j)
+        t1 = sum(mp.mpf(m) * r_max**(m - 1) / (mp.factorial(j + m) / jf) for m in range(j + 1, j + 40))
+        t2 = sum(
+            (mp.mpf(1) / mp.factorial(a)) * sum(
+                mp.mpf(m - a) * r_max**(a + m - 1) / (mp.factorial(j + m) / jf) for m in range(a + 1, a + 40)
+            )
+            for a in range(1, j)
+        )
+        assert t1 + t2 < 1, f"H2(2) elementary bound failed at j={j}: {t1 + t2}"
+
+    # Explicit referee test point j=3, r=21/20: exact lead/neg > 12 (actual ~13.86)
+    for j, r_test, min_ratio in [(2, find_zs(2), mp.mpf('3.92')), (3, mp.mpf('1.05'), mp.mpf('12.0')),
+                                  (3, find_zs(3), mp.mpf('12.0')), (4, find_zs(4), mp.mpf('25.0'))]:
+        jf = mp.factorial(j)
+        neg_sum = mp.mpf(0)
+        for m in range(1, 80):
+            term = r_test**m * mp.sin(m * mp.pi / j) / (mp.factorial(j + m) / jf)
+            if term < 0:
+                neg_sum += -term
+        for a in range(1, j):
+            for m in range(0, 80):
+                term = r_test**(a + m) * mp.sin((a - m) * mp.pi / j) / (mp.factorial(a) * mp.factorial(j + m) / jf)
+                if term < 0:
+                    neg_sum += -term
+        lead = r_test * mp.sin(mp.pi / j)
+        assert lead / neg_sum > min_ratio, f"H2(2) ratio failed at j={j}, r={r_test}: {lead/neg_sum}"
+    print("      PASS")
+
+
 def test_hypothesis_H_lemmas():
-    print("[3/5] Checking Lemmas H0-H3 unconditionally for j in {2,3,4,5,10,20,50}...")
+    print("[4/6] Checking Lemmas H0-H3 numerically for j in {2,3,4,5,10,20,50}...")
     for j in [2, 3, 4, 5, 10, 20, 50]:
         zs = find_zs(j)
-        ts = mp.re(g_val(j, zs))
-
-        # H0: C_tilde_j != 0 on 0 < |z| <= z_*
         for ti in range(0, 21):
             th = mp.pi * ti / 20
             val = abs(mp.factorial(j) * Ct_val(j, zs * mp.exp(1j * th)))
             assert val > 0.15, f"H0 failed at j={j}, th={th}: {val}"
 
-        # H1: Im(z g'/g) < 0 on sector S_j and partial_theta |g| > 0
         for ri in range(1, 16):
             r = zs * ri / 15
             for ti in range(1, 21):
@@ -167,19 +216,16 @@ def test_hypothesis_H_lemmas():
                 assert mp.im(w1) > 0, f"H1 A-part failed at j={j}"
                 assert mp.im(w2) > 0, f"H1 C-part failed at j={j}"
 
-        # H2(a): Outer arc Im g(zs e^{ith}) > 0 on (0, pi/j]
         for ti in range(1, 31):
             th = (mp.pi / j) * ti / 30
             gv = g_val(j, zs * mp.exp(1j * th))
             assert mp.im(gv) > 0, f"H2(a) failed at j={j}, th={th}"
 
-        # H2(b): Upper ray Im g(r e^{i pi/j}) > 0 on (0, zs]
         for ri in range(1, 21):
             r = zs * ri / 20
             gv = g_val(j, r * mp.exp(1j * mp.pi / j))
             assert mp.im(gv) > 0, f"H2(b) failed at j={j}, r={r}"
 
-        # H3: Tail dominance |g(r e^{ith})| > |g(r e^{i pi/j})| on (pi/j, pi]
         for ri in [1, 5, 10, 15, 20]:
             r = zs * ri / 20
             g0 = abs(g_val(j, r * mp.exp(1j * mp.pi / j)))
@@ -191,14 +237,13 @@ def test_hypothesis_H_lemmas():
 
 
 def test_prop_H_branch_dominance():
-    print("[4/5] Checking Prop H root-branch uniqueness, theta_1'(t) < 0, and pole dominance...")
+    print("[5/6] Checking Prop H root-branch uniqueness, theta_1'(t) < 0, and pole dominance...")
     for j in [2, 3, 4, 5, 10]:
         zs = find_zs(j)
         ts = mp.re(g_val(j, zs))
         prev_th = mp.mpf(0)
         for mult in [1.02, 1.2, 2.0, 5.0, 20.0, 100.0]:
             t_val = ts * mp.mpf(mult)
-            # Find unique root z_1(t) inside S_j^\circ by Newton from zs * e^{i pi/(2j)}
             z = zs * mp.mpf('0.85') * mp.exp(1j * mp.pi / (3 * j)) if mult > 2 else zs * mp.mpf('0.98') * mp.exp(1j * 0.1)
             for _ in range(40):
                 Dz = 1 - A_val(j, z) - t_val * C_val(j, z)
@@ -215,8 +260,6 @@ def test_prop_H_branch_dominance():
             assert th1 > prev_th, f"theta_1 not strictly decreasing in t at j={j}"
             prev_th = th1
 
-            # Argument principle check: 0 zeros inside |z| <= 0.995*r1, 2 zeros inside |z| <= 1.005*r1,
-            # and no other zeros on |z| = r1 away from z_1(t), conj(z_1(t)).
             M = 2048
             for factor, expected in [(mp.mpf('0.995'), 0.0), (mp.mpf('1.005'), 2.0)]:
                 r_c = r1 * factor
@@ -234,7 +277,7 @@ def test_prop_H_branch_dominance():
 
 
 def test_finite_interlacing():
-    print("[5/5] Checking exact real-rootedness & strict interlacing O_{n,j} << O_{n+1,j} (j=2..5, n<=25)...")
+    print("[6/6] Checking exact real-rootedness & strict interlacing O_{n,j} << O_{n+1,j} (j=2..5, n<=25)...")
     for j in [2, 3, 4, 5]:
         t, a = O_poly_coeffs(25, j)
         roots_prev = []
@@ -252,8 +295,6 @@ def test_finite_interlacing():
             for idx in range(len(rts) - 1):
                 assert rts[idx] - rts[idx + 1] > 1e-12, f"Multiple root at j={j}, n={n}"
             if roots_prev:
-                # Strictly interlacing: r_new[0] > r_old[0] > r_new[1] > ... (or same count: r_old[0] > r_new[0] ... wait!)
-                # Because t_1^{(n)} < t_1^{(n+1)} < 0 when deg equal, check exact strict interlacing!
                 if len(rts) == len(roots_prev):
                     for k in range(len(rts)):
                         assert roots_prev[k] < rts[k], f"Interlacing failed at j={j}, n={n}"
@@ -273,7 +314,8 @@ def test_finite_interlacing():
 if __name__ == "__main__":
     test_lemmas_1_and_2()
     test_regions_I_and_III()
+    test_fixed_H1_and_H2_bounds()
     test_hypothesis_H_lemmas()
     test_prop_H_branch_dominance()
     test_finite_interlacing()
-    print("\nALL ASYMPTOTIC GENERAL-j VERIFICATION CHECKS PASSED 100%.")
+    print("\nALL GENERAL-j VERIFICATION CHECKS PASSED 100%.")

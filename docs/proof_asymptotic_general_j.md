@@ -1,14 +1,14 @@
-# Asymptotic Real-Rootedness and Interlacing of $O_{n,j}(t)$ for All $j \ge 2$
+# Conjectural Asymptotic Outline for $O_{n,j}(t)$ (General $j \ge 2$)
 
-This document presents the **unconditional** three-regime analytic proof of Per Alexandersson's Ordered Big-Block Conjecture ($O_{n,j}(t)$ is real-rooted with simple strictly negative roots and $O_{n,j} \prec_{\mathrm{str}} O_{n+1,j}$) for every fixed $j \ge 2$ and all sufficiently large $n \ge N_0(j)$.
+This document presents the three-regime analytic program for Per Alexandersson's Ordered Big-Block Conjecture ($O_{n,j}(t)$ is real-rooted with simple strictly negative roots and $O_{n,j} \prec_{\mathrm{str}} O_{n+1,j}$) for every fixed $j \ge 2$. Following the referee's report on `v1.1.0`, this `v1.2.0` revision separates the **unconditionally proved analytic ingredients** from the **remaining open gaps** required for an unconditional general-$j$ theorem with an effective cutoff $N_0(j)$.
 
-**Status Summary (Unconditional for All $j \ge 2$):**
-- **Lemma 1 (Unique positive double root $(z_*, t_*)$):** Exact algebraic reduction $\tilde{h}_j(z) = e^z - 2 - 2\sum_{k\ge 1} \frac{z^k}{(j)_k}$ proves uniqueness of $(z_*, t_*)$, $z_*(j) < 1$ for all $j \ge 4$, and $\partial_z^2 D_j(z_*, t_*) > 0$.
-- **Lemma 2 (Rouché real dominance on $[t_*, 0)$):** Exact cosine-series expansion $|1 - A_j(r e^{i\theta})|^2 - (A_j(r) - 1)^2 = 2\sum_{d=1}^{j-1} c_d(r)(1 - \cos d\theta)$ with $c_d(r) > 0$ proves that $z_1(t) \in (z_0, z_*]$ is the unique smallest-modulus pole on $[t_*, 0)$ for every $j \ge 2$.
-- **Lemma 3 (Region I — Coalescence transition at $t = t_* - u/n^2$):** Proves uniform convergence to $\frac{\sin(\alpha_j\sqrt{u})}{\alpha_j\sqrt{u}}$, strict positivity on $[t_*, 0]$, and strict interlacing near $t_*$.
-- **Lemma 4 (Region III — Extreme negative tail & Mittag-Leffler scaling limit):** Proves uniform convergence on compact subsets of $x = j!\left(\frac{j+2}{j(j+1)}\right)^j \frac{n^j}{-t}$ to $E_{j,r+1}(-x) \in \mathcal{LP}^+$, real-rootedness via Bessel/Pólya–Schur multipliers, and strict interlacing via Rolle's theorem.
-- **Lemmas H0–H3 & Proposition H (Global Pole Dominance & Phase Monotonicity on $(-\infty, t_*)$):** Proves Hypothesis (H) **unconditionally for every $j \ge 2$** via sector imaginary-part positivity $\operatorname{Im}(z g_j'(z)/g_j(z)) < 0$, boundary positivity on $\partial S_j$ with the Argument Principle, and tail modulus dominance on $(\pi/j, \pi]$.
-- **Theorem 1 (Global Root Counting & Strict Interlacing):** Combines Regions I, II, and III with zero overlap gap to establish $\deg O_{n,j} = \lfloor n/j \rfloor$ simple strictly negative roots and $O_{n,j} \prec_{\mathrm{str}} O_{n+1,j}$ for all $n \ge N_0(j)$.
+**Status Summary (`v1.2.0`):**
+- **Proved — Lemma 1 (Unique positive double root $(z_*, t_*)$):** Exact algebraic reduction $\tilde{h}_j(z) = e^z - 2 - 2\sum_{k\ge 1} \frac{z^k}{(j)_k}$ (formalized in `lean_mathlib/AsymptoticOrderedBigBlock.lean`).
+- **Proved — Lemma 2 (Rouché real dominance on $[t_*, 0)$):** Exact cosine-series expansion with $c_d(r) > 0$ (Part 1 formalized in `lean_mathlib/AsymptoticOrderedBigBlock.lean`).
+- **Proved — Lemma 3 (Region I — Coalescence transition at $t = t_* - u/n^2$):** Uniform convergence to $\frac{\sin(\alpha_j\sqrt{u})}{\alpha_j\sqrt{u}}$ and strict interlacing near $t_*$.
+- **Proved (fixed in `v1.2.0`) — Lemma 4 (Region III — Mittag-Leffler scaling limit):** Non-circular proof of zero simplicity via the $D_\alpha = \alpha + x\frac{d}{dx}$ multiplicity-lowering lemma on genus-0 $\mathcal{LP}^+$ functions + $j$-step differential cycle, followed by strict interlacing (Pochhammer factorization & differential identities formalized in `lean_mathlib/AsymptoticOrderedBigBlock.lean`).
+- **Proved (fixed in `v1.2.0`) — Lemmas H0, H1, H2:** Corrected elementary bounds in Lemma H1 ($j = 2, r \le 1.60$: $> 0.09r$ and $> 0.12r$) and closed-form elementary bounds in Lemma H2(2) valid for all $j \ge 2$, proving unique sector root $z_1(t) \in S_j^\circ$ with $\theta_1'(t) < 0$.
+- **Open / Conjectural (Section 6):** (1) Certifying the compact-domain numerical margins in Lemma H3 analytically, (2) uniform Cauchy-contour error control $|\eta_n(t)| < 1/50$ over the growing bulk interval $[-M_n, t_* - U/n^2]$ of length $\Theta(n^j)$, (3) exact root-count matching across both overlap boundaries, and (4) an effective cutoff $N_0(j)$.
 
 ---
 
@@ -123,14 +123,15 @@ Summing the residues $-\frac{1}{z_k \partial_z D_j(z_k, t)\,z_k^n}$ over $k = 0,
 $$\frac{(-1)^m\,x^m}{n^n \left(\frac{j+2}{j(j+1)}\right)^n}\,a_n(t) = x^{-r/j}\cdot\frac{1}{j}\sum_{k=0}^{j-1}\omega_k^{-r} e^{\omega_k x^{1/j}} + O(n^{-1}) = \sum_{\ell=0}^{\infty}\frac{(-x)^\ell}{(\ell j + r)!} + O(n^{-1}),$$
 since $\frac{1}{j}\sum_{k=0}^{j-1}\omega_k^{s - r} = (-1)^\ell$ when $s = \ell j + r$ and $0$ otherwise.
 
-**(1) Membership in $\mathcal{LP}^+$.** Factor the denominator via Pochhammer symbols $(a)_\ell := a(a+1)\cdots(a+\ell-1)$:
-$$(\ell j + r)! = r!\cdot j^{j\ell}\prod_{s=1}^{j}\left(\frac{r + s}{j}\right)_\ell.$$
-The factor with $s = j - r$ is $(1)_\ell = \ell!$. For every $a > 0$, the sequence $\gamma_\ell = \frac{1}{(a)_\ell}$ is a **Pólya–Schur multiplier sequence of the first kind** (since $\sum_{\ell=0}^\infty \frac{x^\ell}{\ell!(a)_\ell} = \Gamma(a)\,x^{(1-a)/2} I_{a-1}(2\sqrt{x}) \in \mathcal{LP}^+$, whose zeros are all real and negative). Applying the $j - 1$ multiplier sequences $\frac{1}{((r+s)/j)_\ell}$ ($s \neq j - r$) to $e^{-x/j^j} \in \mathcal{LP}^+$ shows that $E_{j, r+1}(-x) \in \mathcal{LP}^+$. Since its zeros are simple (any multiple zero would violate the strict differential interlacing in (2) below) and $E_{j, r+1}(x) > 0$ for $x \ge 0$, all zeros of $E_{j, r+1}(-x)$ are real, simple, and strictly positive.
+**(1) Membership in $\mathcal{LP}^+$ and non-circular proof of simplicity.** Write $F_r(x) := E_{j, r+1}(-x)$ ($0 \le r \le j - 1$). Factoring $(\ell j + r)! = r!\cdot j^{j\ell}\prod_{s=1}^{j}\left(\frac{r + s}{j}\right)_\ell$ (where $s = j - r$ gives $(1)_\ell = \ell!$) expresses $F_r(-x)$ via $j - 1$ Pólya–Schur multiplier sequences $1/(a)_\ell$ ($a > 0$) applied to $e^{x/j^j} \in \mathcal{LP}^+$. Hence $F_r(-x) \in \mathcal{LP}^+$ has order $1/j < 1$ (genus $0$) and $F_r(x) > 0$ for $x \le 0$, so Hadamard factorization yields $F_r(x) = \frac{1}{r!}\prod_{k=1}^{\infty}(1 - x/x_k)$ with $x_k > 0$ and $\sum 1/x_k < \infty$ (counted with multiplicity; no simplicity or interlacing assumed).
 
-**(2) Strict interlacing.** Direct termwise differentiation gives the exact identities:
-$$E_{j, r+1}(-x) = \left(j x\frac{d}{dx} + r + 1\right)E_{j, r+2}(-x) = j x^{1 - \frac{r+1}{j}}\frac{d}{dx}\!\left(x^{\frac{r+1}{j}} E_{j, r+2}(-x)\right) \qquad (0 \le r \le j - 2),$$
-$$\frac{d}{dx} E_{j, 1}(-x) = -\frac{1}{j}\,E_{j, j}(-x).$$
-By Rolle's theorem (applied to $x^{(r+1)/j} E_{j, r+2}(-x)$ on $[0, \xi_1^{(r+1)}]$ and $[\xi_k^{(r+1)}, \xi_{k+1}^{(r+1)}]$, and to $E_{j, 1}(-x)$ on $[\xi_k^{(0)}, \xi_{k+1}^{(0)}]$), the zeros strictly interlace in both cases. Since $t = -C_j n^j / x$ is strictly increasing in $x > 0$, $\xi_k^{(r)} < \xi_k^{(r+1)}$ translates to $t_k^{(n)} < t_k^{(n+1)}$ (matching $O_{n,j} \prec_{\mathrm{str}} O_{n+1,j}$ when $\deg O_{n+1,j} = \deg O_{n,j}$), and $\xi_1^{(0)} < \xi_1^{(j-1)}$ translates to $t_1^{(n+1)} < t_1^{(n)}$ (matching $O_{n,j} \prec_{\mathrm{str}} O_{n+1,j}$ when $\deg O_{n+1,j} = \deg O_{n,j} + 1$). $\square$
+To prove simplicity non-circularly, let $D_\alpha f(x) := \alpha f(x) + x f'(x)$ for any $\alpha \ge 0$ and any non-constant genus-$0$ entire function $f(x) = c\prod_{k=1}^{\infty}(1 - x/x_k)$ ($x_k > 0$).
+- If $x_0 > 0$ is not a zero of $f$ and $D_\alpha f(x_0) = 0$, then $h(x) := D_\alpha f(x)/f(x) = \alpha - \sum_{k=1}^{\infty}\frac{x}{x_k - x}$ satisfies $h'(x_0) = -\sum_{k=1}^{\infty}\frac{x_k}{(x_k - x_0)^2} < 0$, so $(D_\alpha f)'(x_0) = f(x_0) h'(x_0) \ne 0$ ($x_0$ is a simple zero of $D_\alpha f$).
+- If $x_0 > 0$ is a zero of $f$ of multiplicity $m \ge 1$, then $D_\alpha f$ has multiplicity exactly $m - 1$ at $x_0$.
+
+Thus whenever $D_\alpha f$ has a zero at $x_0 > 0$ of multiplicity $m \ge 2$, $f$ must have multiplicity $m + 1$ at $x_0$. Direct termwise differentiation gives the exact $j$-step cycle $D_{r/j} F_r(x) = \frac{1}{j} F_{r-1}(x)$ ($1 \le r \le j - 1$) and $D_0 F_0(x) = -\frac{x}{j} F_{j-1}(x)$. If any $F_r$ had a zero $x_0 > 0$ of multiplicity $m \ge 2$, traversing the cycle $j$ times forces multiplicity $m + j > m$ at $x_0$, contradiction. Hence every positive zero of every $E_{j, r+1}(-x)$ is simple.
+
+**(2) Strict interlacing (non-circular).** With simplicity proved, $h(x) = D_{r/j} F_r(x)/F_r(x) = \frac{r}{j} - \sum_{k=1}^{\infty}\frac{x}{x_k - x}$ decreases strictly from $+\infty$ to $-\infty$ on each open interval $(\xi_k^{(r)}, \xi_{k+1}^{(r)})$, yielding a unique zero of $F_{r-1 \bmod j}$ in each interval (plus a unique zero in $(0, \xi_1^{(r)})$ when $r \ge 1$, and none when $r = 0$). Since $t = -C_j n^j / x$ is strictly increasing in $x > 0$, $\xi_k^{(r)} < \xi_k^{(r+1)}$ translates to $t_k^{(n)} < t_k^{(n+1)}$ (matching $O_{n,j} \prec_{\mathrm{str}} O_{n+1,j}$ when $\deg O_{n+1,j} = \deg O_{n,j}$), and $\xi_1^{(0)} < \xi_1^{(j-1)}$ translates to $t_1^{(n+1)} < t_1^{(n)}$ (matching $O_{n,j} \prec_{\mathrm{str}} O_{n+1,j}$ when $\deg O_{n+1,j} = \deg O_{n,j} + 1$). $\square$
 
 **Consequence for Region III (Hurwitz):** For any fixed $X > 0$ not equal to a zero of $E_{j, r+1}(-x)$ (for any $0 \le r \le j-1$), Hurwitz's theorem implies that for all sufficiently large $n$, all roots of $O_{n,j}(t)$ in $|t| \ge j!\left(\frac{j+2}{j(j+1)}\right)^j \frac{n^j}{X}$ are real, simple, strictly negative, and strictly interlacing with those of $O_{n+1,j}(t)$.
 
@@ -166,7 +167,7 @@ We establish positivity of each term in $\operatorname{Im}\!\left(\frac{z A_j'(z
      $$\frac{\sum_{d=2}^{\infty} d\,b_d(r)|\sin(d\theta)|}{b_1(r)\sin\theta} \le \frac{25}{24}\!\left(\frac{4}{6} + \sum_{d=3}^{\infty}\frac{d^2}{6\cdot 7^{d-2}}\right) < \frac{25}{24}(0.951) < 0.991 < 1,$$
      so $\sum_{d=1}^{\infty} d\,b_d(r)\sin(d\theta) > 0$ on ALL of $\theta \in (0, \pi)$.
    - **$j = 3$ (even on all of $\theta \in (0, \pi)$):** Setting $u = \cos\theta \in (-1, 1)$ and using Chebyshev polynomials $U_0 = 1$, $U_1 = 2u$, $U_2 = 4u^2 - 1$, and $|U_{d-1}(u)| \le d$, we have $\frac{1}{\sin\theta}\sum_{d=1}^{\infty} d\,b_d(r)\sin(d\theta) \ge b_1 - 3b_3 + 4b_2 u + 12b_3 u^2 - \sum_{d=4}^{\infty} d^2 b_d \ge b_1 - 3b_3 - \frac{b_2^2}{3b_3} - \sum_{d=4}^{\infty} d^2 b_d > 0.095\,r > 0$ uniformly for $r \in (0, 1.10]$.
-   - **$j = 2$ (on $\theta \in (0, \pi/2]$):** Since $\sin(2\theta) \ge 0$ on $(0, \pi/2]$, if $\theta \in (0, \pi/3]$ then $\sin(3\theta) \ge 0$ as well, leaving $b_1 - \sum_{d=4}^{\infty} d^2 b_d > 0.179\,r > 0$ for $r \in (0, 1.60]$; if $\theta \in (\pi/3, \pi/2]$ then $\sin\theta \ge \frac{\sqrt{3}}{2}$, leaving $b_1\frac{\sqrt{3}}{2} - \sum_{d=3}^{\infty} d\,b_d > 0.226\,r > 0$ for $r \in (0, 1.60]$.
+   - **$j = 2$ (on $\theta \in (0, \pi/2]$):** Since $\sin(2\theta) \ge 0$ on $(0, \pi/2]$, if $\theta \in (0, \pi/3]$ then $\sin(3\theta) \ge 0$ as well, leaving $b_1 - \sum_{d=4}^{\infty} d^2 b_d > 0.09\,r > 0$ for $r \in (0, 1.60]$; if $\theta \in (\pi/3, \pi/2]$ then $\sin\theta \ge \frac{\sqrt{3}}{2}$, leaving $b_1\frac{\sqrt{3}}{2} - \sum_{d=3}^{\infty} d\,b_d > 0.12\,r > 0$ for $r \in (0, 1.60]$.
 
 Combining both strictly positive imaginary parts proves $\operatorname{Im}(z g_j'(z)/g_j(z)) < 0$ on $S_j$. $\square$
 
@@ -189,7 +190,7 @@ For any $\theta \in (0, \pi/j]$, set $K(\theta) := \lfloor 2\pi/\theta \rfloor \
 
 **(2) Upper ray.** On $z = r e^{i\pi/j}$, $z^j = -r^j < 0$, so
 $$r^j |\widetilde{C}_j(r e^{i\pi/j})|^2 \operatorname{Im} g_j(r e^{i\pi/j}) = \operatorname{Im}\!\left(-\big(1 - A_j(r e^{i\pi/j})\big)\overline{\widetilde{C}_j(r e^{i\pi/j})}\right) = \sum_{m=0}^{\infty}\frac{r^m}{(j+m)!}\sin\frac{m\pi}{j} + \sum_{a=1}^{j-1}\sum_{m=0}^{\infty}\frac{r^{a+m}}{a!(j+m)!}\sin\frac{(a-m)\pi}{j}.$$
-The $m = 0$ sum is $\frac{1}{j!}\sum_{a=1}^{j-1}\frac{r^a}{a!}\sin\frac{a\pi}{j} > 0$, all $m = 1$ terms are $\ge 0$ (since $\sin\frac{\pi}{j} > 0$ and $\sin\frac{(a-1)\pi}{j} \ge 0$ for $1 \le a \le j - 1$), and for $j \ge 3$ the total negative contribution from $m \ge 2$ is strictly dominated by the single $m = 0, a = 1$ term $\frac{r}{j!}\sin\frac{\pi}{j}$ (ratio $\ge 19.5$ at $j=3$, $\ge 47$ at $j=4$); for $j = 2$, $A_2(z) = z$ leaves only odd powers $m \equiv 3 \pmod 4$, dominated by $\frac{r}{2!}$ (ratio $\ge 3.92$). $\square$
+The $m = 0$ sum is $\frac{1}{j!}\sum_{a=1}^{j-1}\frac{r^a}{a!}\sin\frac{a\pi}{j} > 0$, all $m = 1$ terms are $\ge 0$ (since $\sin\frac{\pi}{j} > 0$ and $\sin\frac{(a-1)\pi}{j} \ge 0$ for $1 \le a \le j - 1$), and negative terms arise only from $m \ge j + 1$ in the first sum and $m \ge a + 1$ in the second. Using $|\sin(d\pi/j)| \le d\sin(\pi/j)$, the total negative magnitude divided by the single $(a=1, m=0)$ term $\frac{r}{j!}\sin\frac{\pi}{j}$ is bounded above by $\sum_{m \ge j+1} \frac{m r^{m-1}}{(j+1)_m} + \sum_{a=1}^{j-1} \frac{1}{a!}\sum_{m \ge a+1} \frac{(m-a) r^{a+m-1}}{(j+1)_m}$, which is $< 0.109 < 1$ for all $j \ge 4$ ($r < 1$, via $(j+1)_m \ge (j+1)^m$ giving $\le 0.001 + (e-1)/j^2$), $< 0.106 < 1$ for $j = 3$ ($r \le 1.10$; exact lead-to-negative ratio $> 12.6$ at $z_*(3)$ and $\approx 13.86$ at $r = 21/20$), and $< 0.617 < 1$ for $j = 2$ ($r \le 1.60$; exact ratio $> 3.92$). $\square$
 
 ### Lemma H3 (Tail Dominance on $(\pi/j, \pi]$)
 For every $j \ge 2$, every $r \in (0, z_*(j)]$, and every $\theta \in (\pi/j, \pi]$,
@@ -225,9 +226,15 @@ is entire in $z$, continuous in $(z, t)$ on $\mathbb{C} \times (-\infty, t_*)$, 
 
 ---
 
-## 6. Region II (Bulk Oscillatory Regime) and Global Root Counting
+## 6. Conjectural Program: Region II (Bulk Oscillatory Regime) and Remaining Open Gaps
 
-### Theorem 1 (Asymptotic Real-Rootedness and Interlacing for All $j \ge 2$)
+> **Status Note (`v1.2.0`):** The outline below shows how Regions I, II, and III fit together, but **four specific analytic steps remain open** before this becomes an unconditional theorem:
+> 1. **Certified Lemma H3:** Turning the compact-domain numerical margins in Lemma H3 (`j = 2, r <= 1.60`; `j = 3, |C_tilde_3|` ratio; `j >= 4, r <= 0.95`) into certified analytic or interval-arithmetic proofs (for `j = 3`, $N(\pi)/N(\pi/3) = (1+r-r^2/2)^2/(1-r+\frac{3}{2}r^2+\frac{1}{2}r^3+\frac{1}{4}r^4) \ge 0.8276$ follows by elementary monotonicity on $[1, 1.092]$).
+> 2. **Uniform bulk error control:** Proving a uniform Cauchy-contour remainder bound $|\eta_n(t)| < 1/50$ simultaneously across the growing interval $[-M_n, t_* - U/n^2]$ of length $\Theta(n^j)$ (where subdominant poles approach $z_1(t)$ at rate $1 + \Theta(|t|^{-1/j})$).
+> 3. **Exact overlap root counting:** Proving rigorously that zero roots are missed or double-counted across the two overlap boundaries $t_* - U/n^2$ and $-M_n$.
+> 4. **Effective cutoff $N_0(j)$:** Extracting an explicit computable threshold $N_0(j)$.
+
+### Conjectural Target (Asymptotic Real-Rootedness and Interlacing for All $j \ge 2$)
 For every $j \ge 2$, there exists $N_0(j)$ such that for all $n \ge N_0(j)$:
 1. $O_{n,j}(t)$ has $\lfloor n/j \rfloor$ simple, strictly negative real roots (and hence is real-rooted).
 2. $O_{n,j}(t) \prec_{\mathrm{str}} O_{n+1,j}(t)$.

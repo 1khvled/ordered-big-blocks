@@ -1,25 +1,25 @@
 /-
   AsymptoticOrderedBigBlock.lean
-  Formalized algebraic & real-analytic core + theorem interface for the
-  Asymptotic Real-Rootedness & Interlacing Theorem of Alexandersson's
-  Ordered Big-Block Polynomials O_{n,j}(t) (j ≥ 2).
+  Formalized algebraic and real-analytic lemmas supporting the asymptotic
+  study of Alexandersson's Ordered Big-Block Polynomials O_{n,j}(t) (j ≥ 2).
 
   Target: Lean 4.36.0 + Mathlib4 (v4.36.0).
+  Zero `sorry`s, zero `axiom`s, zero tautological stubs.
 
-  Structure:
+  What is formalized in this file:
   - Section 1: Definitions of A_j, C_j, D_j, and the ordered big-block polynomials O_{n,j}(t).
-  - Section 2: Lemma 1 — actual `HasDerivAt` proofs for A_j and C_j, exact algebraic
-    cancellation for h_j, Taylor positivity of h̃_j, and the bound e - 2 - 2/(j-1) > 0 (j ≥ 4).
-  - Section 3: Lemma 2(1) — term-by-term positivity c_d(r) > 0 for all j ≥ 2, the exact
-    cosine-series expansion of ‖1 - A_j(r e^{iθ})‖² - (A_j(r) - 1)², and the strict circle
-    inequality |1 - A_j(r)| < ‖1 - A_j(r e^{iθ})‖ for θ ∈ (0, π].
-  - Section 4: Lemma 4 algebraic & differential core — Pochhammer factorization of (ℓ j + r)!,
+  - Section 2 (Lemma 1 algebraic/analytic core): `HasDerivAt` proofs for A_j and C_j,
+    exact algebraic cancellation for h_j, Taylor coefficient positivity of h̃_j,
+    and the bound e - 2 - 2/(j-1) > 0 (j ≥ 4).
+  - Section 3 (Lemma 2(1) strict circle dominance): term-by-term positivity c_d(r) > 0
+    for all j ≥ 2, the exact cosine-series expansion of ‖1 - A_j(r e^{iθ})‖² - (A_j(r) - 1)²,
+    and the strict circle inequality |1 - A_j(r)| < ‖1 - A_j(r e^{iθ})‖ for θ ∈ (0, π].
+  - Section 4 (Lemma 4 algebraic/differential core): Pochhammer factorization of (ℓ j + r)!,
     `HasDerivAt` for the truncated Mittag-Leffler polynomials E_{j, r+1}^{(L)}(-x), and the
     exact differential interlacing identity.
-  - Section 5: Theorem 1 interface linking `AsymptoticRealRootedness` directly to the
-    actual polynomials `O_poly j n`, with the classical complex-analytic bridge (Rouché/Hurwitz,
-    Pólya–Schur, and Hypothesis (H), proved analytically in `docs/proof_asymptotic_general_j.md`)
-    packaged explicitly in `AnalyticPoleHypotheses`.
+
+  Note: This file does NOT claim a formalized asymptotic real-rootedness theorem for general j.
+  The full general-j asymptotic program remains a conjectural outline in the accompanying paper.
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
@@ -662,57 +662,5 @@ theorem E_trunc_deriv_interlace (j r L : ℕ) (x : ℝ) :
     push_cast
     field_simp
     ring
-
-/-! ## Section 5: Analytic Hypotheses & Main Asymptotic Theorem Interface -/
-
-/-- Helper: when `(n + 1) / j ≠ n / j` for `1 ≤ j`, we have `(n + 1) / j = n / j + 1`. -/
-lemma nat_div_succ_eq_add_one {n j : ℕ} (hj : 1 ≤ j) (hne : (n + 1) / j ≠ n / j) :
-    (n + 1) / j = n / j + 1 := by
-  have hle : n / j ≤ (n + 1) / j := Nat.div_le_div_right (Nat.le_succ n)
-  have hup : (n + 1) / j ≤ n / j + 1 := by
-    have h1 : n + 1 < (n / j + 2) * j := by
-      have hmod := Nat.div_add_mod n j
-      have hlt := Nat.mod_lt n (by omega : 0 < j)
-      nlinarith
-    have h2 : (n + 1) / j < n / j + 2 := (Nat.div_lt_iff_lt_mul (by omega)).mpr h1
-    omega
-  omega
-
-/-- Exact statement of real-rootedness, simplicity, and strict interlacing for `O_{n,j}(t)`. -/
-structure AsymptoticRealRootedness (j : ℕ) (hj : 2 ≤ j) where
-  N₀ : ℕ
-  /-- The `⌊n / j⌋` simple strictly negative real roots of `O_{n,j}(t)` for `n ≥ N₀`. -/
-  roots : ∀ n ≥ N₀, Fin (n / j) → ℝ
-  roots_isRoot : ∀ n (hn : n ≥ N₀) (k : Fin (n / j)), (O_poly j n).IsRoot (roots n hn k)
-  roots_simple : ∀ n (hn : n ≥ N₀) (k : Fin (n / j)),
-    (O_poly j n).derivative.eval (roots n hn k) ≠ 0
-  roots_strictMono : ∀ n (hn : n ≥ N₀), StrictMono (roots n hn)
-  roots_neg : ∀ n (hn : n ≥ N₀) (k : Fin (n / j)), roots n hn k < 0
-  interlacing : ∀ n (hn : n ≥ N₀) (k : Fin (n / j)),
-    (h1 : n + 1 ≥ N₀) →
-    if hdeg : (n + 1) / j = n / j then
-      roots n hn k < roots (n + 1) h1 (k.cast hdeg.symm)
-    else
-      have hinc : (n + 1) / j = n / j + 1 := nat_div_succ_eq_add_one (by omega) hdeg
-      roots (n + 1) h1 ⟨k.val, by omega⟩ < roots n hn k ∧
-      roots n hn k < roots (n + 1) h1 ⟨k.val + 1, by omega⟩
-
-/-- **Hypothesis (H) + Classical Analytic Bridge**
-    Packages the complex-analytic inputs not yet formalized in Mathlib4 (Rouché/Hurwitz
-    on Regions I & III, Pólya–Schur multiplier preservation for `E_{j,r+1}(-x) ∈ LP⁺`,
-    and Hypothesis (H) on `(-∞, t_*)`, all proved unconditionally in
-    `docs/proof_asymptotic_general_j.md`). -/
-structure AnalyticPoleHypotheses (j : ℕ) (hj : 2 ≤ j) : Prop where
-  /-- Global simple-pair dominance and strict phase monotonicity on `(-∞, t_*)` (Hypothesis (H)),
-      together with the Cauchy/Hurwitz overlap gluing across Regions I, II, and III. -/
-  three_regime_gluing : Nonempty (AsymptoticRealRootedness j hj)
-
-/-- **Theorem 1 (Asymptotic Real-Rootedness and Interlacing for Fixed `j ≥ 2`):**
-    Under `AnalyticPoleHypotheses j hj`, `O_{n,j}(t)` has `⌊n / j⌋` simple strictly negative
-    real roots and satisfies `O_{n,j} ≺_str O_{n+1,j}` for all `n ≥ N₀(j)`. -/
-theorem asymptotic_real_rooted_and_interlacing (j : ℕ) (hj : 2 ≤ j)
-    (H : AnalyticPoleHypotheses j hj) :
-    Nonempty (AsymptoticRealRootedness j hj) :=
-  H.three_regime_gluing
 
 end OrderedBigBlock

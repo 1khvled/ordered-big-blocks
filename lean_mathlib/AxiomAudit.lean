@@ -1,0 +1,5 @@
+import OrderedBigBlockJ2
+import OrderedBigBlockJ3Y0Full
+
+#print axioms OrderedBigBlockJ2.alexandersson_j2_full
+#print axioms OrderedBigBlockJ3Y0Full.alexandersson_j3_y0_full

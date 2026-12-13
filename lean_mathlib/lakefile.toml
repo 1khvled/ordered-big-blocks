@@ -1,0 +1,29 @@
+name = "ordered_big_blocks_mathlib"
+version = "1.2.0"
+defaultTargets = [
+  "OrderedBigBlockJ2",
+  "OrderedBigBlockJ3",
+  "OrderedBigBlockJ3Y0Full",
+  "AsymptoticOrderedBigBlock",
+  "AxiomAudit"
+]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "OrderedBigBlockJ2"
+
+[[lean_lib]]
+name = "OrderedBigBlockJ3"
+
+[[lean_lib]]
+name = "OrderedBigBlockJ3Y0Full"
+
+[[lean_lib]]
+name = "AsymptoticOrderedBigBlock"
+
+[[lean_lib]]
+name = "AxiomAudit"

@@ -1,5 +1,6 @@
 # Lean 4 build artifacts
 lean/.lake/
+lean_mathlib/.lake/
 
 # Python cache
 __pycache__/

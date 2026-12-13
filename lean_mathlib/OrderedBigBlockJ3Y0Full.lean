@@ -12,8 +12,8 @@
   Zero `sorry`s, zero `axiom`s.
 -/
 
-import MathlibProject.OrderedBigBlockJ2
-import MathlibProject.OrderedBigBlockJ3
+import OrderedBigBlockJ2
+import OrderedBigBlockJ3
 
 open scoped BigOperators
 open Finset Polynomial
